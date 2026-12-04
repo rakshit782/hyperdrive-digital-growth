@@ -8,9 +8,9 @@
  * Included: every concrete public route, plus service slugs from
  * DetailedServicePage's serviceConfigs (so /services/amazon-integration is
  * listed even though it only matches /services/:serviceType).
- * Excluded: /blog (noindex; PR #3), /free-audit and /contact-us (308 to
- * /contact), /verify-certificate, client-only routes (/ad-landing, /dashboard
- * and children, /blog/:slug), and the "*" not-found route.
+ * Excluded: /free-audit and /contact-us (308 to /contact),
+ * /verify-certificate, client-only routes (/ad-landing, /dashboard and
+ * children), and the "*" not-found route.
  *
  * Hosting for those URLs lives in vercel.json (valid JSON, so the notes are
  * here). Vercel serves a real file before any rewrite, and trailingSlash is
@@ -22,7 +22,7 @@
  *   in place after prerender; the file wins when it exists, and the rewrite
  *   is the fallback until then. New service slugs are already covered by
  *   /services/:serviceType.
- * - Client-only page (/dashboard, /dashboard/:path*, /ad-landing, /blog/:slug):
+ * - Client-only page (/dashboard, /dashboard/:path*, /ad-landing):
  *   destination /spa.html, which Frontend emits at dist/spa.html. Do not point
  *   these at /index.html.
  * - Do not add a catch-all rewrite. Unmatched paths must fall through to

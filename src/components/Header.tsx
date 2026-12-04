@@ -99,7 +99,6 @@ export default function Header() {
     { label: "Home", href: "/" },
     { label: "About", href: "/about" },
     { label: "Case Studies", href: "/case-studies" },
-    { label: "Blog", href: "/blog" },
   ];
 
   return (
@@ -456,15 +455,6 @@ export default function Header() {
               }`}
             >
               Case Studies
-            </Link>
-
-            <Link 
-              to="/blog" 
-              className={`px-3.5 py-2 rounded-lg transition-colors hover:text-blue-600 ${
-                location.pathname.startsWith("/blog") ? "text-blue-600 font-semibold" : ""
-              }`}
-            >
-              Blog
             </Link>
           </nav>
 

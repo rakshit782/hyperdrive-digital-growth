@@ -30,7 +30,6 @@ export const publicRoutes: string[] = [
   '/contact',
   '/contact-us',
   '/free-audit',
-  '/blog',
   '/privacy',
   '/terms',
   '/refund-policy',
@@ -45,5 +44,4 @@ export const clientOnlyRoutes = [
   '/dashboard',
   '/dashboard/login',
   '/ad-landing',
-  '/blog/:slug',
 ];

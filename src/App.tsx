@@ -17,7 +17,6 @@ import HomeOrMaintenance from "./pages/HomeOrMaintenance";
 import About from "./pages/About";
 import Services from "./pages/ServicesPage";
 import CaseStudies from "./pages/CaseStudies";
-import Blog from "./pages/Blog";
 import Contact from "./pages/Contact";
 import WebsiteDevelopment from "./pages/WebsiteDevelopment";
 import ListingOptimizationPage from "./pages/ListingOptimizationPage";
@@ -46,7 +45,6 @@ import VerifyCertificate from "./pages/VerifyCertificate";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const DashboardAuth = lazy(() => import("./pages/DashboardAuth"));
 const AdLanding = lazy(() => import("./pages/AdLanding"));
-const BlogPost = lazy(() => import("./pages/BlogPost"));
 
 const ClientRouteFallback = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
@@ -106,15 +104,6 @@ export function AppContent() {
         <Route path="/amazon-case-studies" element={<AmazonCaseStudies />} />
         <Route path="/meta-case-studies" element={<MetaCaseStudies />} />
         <Route path="/walmart-case-studies" element={<WalmartCaseStudies />} />
-        <Route path="/blog" element={<Blog />} />
-        <Route
-          path="/blog/:slug"
-          element={
-            <Suspense fallback={<ClientRouteFallback />}>
-              <BlogPost />
-            </Suspense>
-          }
-        />
         <Route path="/contact" element={<Contact />} />
         <Route path="/free-audit" element={<Contact />} />
         <Route path="/contact-us" element={<Contact />} />

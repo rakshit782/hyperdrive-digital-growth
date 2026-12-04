@@ -6,7 +6,6 @@ const urlsToCache = [
   '/services',
   '/case-studies',
   '/pricing',
-  '/blog',
   '/dashboard'
 ];
 
