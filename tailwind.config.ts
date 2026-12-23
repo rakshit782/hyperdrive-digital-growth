@@ -160,6 +160,9 @@ export default {
 				'bounce-slow': 'bounce 2s infinite'
 			},
 			keyframes: {
+				'line-flow': {
+					to: { strokeDashoffset: '-24' }
+				},
 				'accordion-down': {
 					from: {
 						height: '0'
