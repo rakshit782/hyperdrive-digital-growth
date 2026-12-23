@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { getCaseStudiesByService, FormattedCaseStudy } from "@/data/bulkCaseStudiesAdapter";
 import { useCaseStudies } from "@/hooks/useCaseStudies";
+import { IllustrativeBadge, IllustrativeNote } from "@/components/CaseStudyLabels";
 import CaseStudyPopup from "@/components/CaseStudyPopup";
 
 const AmazonCaseStudies = () => {
@@ -22,6 +23,7 @@ const AmazonCaseStudies = () => {
       description: study.description,
       industry: study.industry,
       client_name: study.client_name,
+      data_status: study.dataStatus,
       image_url: study.imageUrl,
       results: {
         [study.results.metric1.label]: study.results.metric1.value,
@@ -34,8 +36,8 @@ const AmazonCaseStudies = () => {
   return (
     <>
       <SEOHead 
-        title="Amazon Advertising Case Studies | Proven Success Stories"
-        description="Discover how our Amazon advertising strategies helped brands achieve extraordinary growth. Real results from real clients."
+        title="Amazon Advertising Case Studies | AMZ AD SCOUT"
+        description="See how we approach Amazon advertising: the challenge, the strategy and the outcome, by industry and marketplace."
         keywords="Amazon advertising case studies, Amazon PPC success stories, Amazon marketing results, amazon advertising roi, amazon ppc case studies, amazon success stories"
       />
       <div className="min-h-screen bg-slate-50">
@@ -53,8 +55,9 @@ const AmazonCaseStudies = () => {
                 Amazon Advertising Case Studies ({caseStudies.length})
               </h1>
               <p className="text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
-                Audited performance records from real client accounts across Amazon US, UK, and global marketplaces.
+                How we approach Amazon Advertising across the US, UK, and global marketplaces: the challenge, the strategy and the outcome.
               </p>
+              <IllustrativeNote studies={caseStudies} />
             </div>
           </div>
         </section>
@@ -78,6 +81,7 @@ const AmazonCaseStudies = () => {
                           <span className="text-xs px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-medium">
                             {study.client_name}
                           </span>
+                          <IllustrativeBadge status={study.dataStatus} />
                         </div>
                         <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
                           {study.channel}

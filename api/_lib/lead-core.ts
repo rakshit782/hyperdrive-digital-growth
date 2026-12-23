@@ -1,6 +1,6 @@
 // Save a website lead to Neon (public.leads) and send the email alert configured in site settings.
 import { cleanText, safeJson, type Db } from "./db.js";
-import { decryptSecret, escapeHtml as esc, sendResend } from "./secrets.js";
+import { readResendKey, escapeHtml as esc, sendResend } from "./secrets.js";
 
 const s = (v: unknown, n = 2000) => (v == null || v === "" ? null : cleanText(String(v).trim().slice(0, n)));
 
@@ -44,7 +44,7 @@ export async function saveLead(db: Db, b: Record<string, any>, env: { resendKey?
         if (r[0]) { st = r[0]; break; }
       } catch { /* table not present */ }
     }
-    const key = decryptSecret(st?.resend_api_key ?? null) || env.resendKey;
+    const key = (await readResendKey(db, st?.resend_api_key)) || env.resendKey;
     const to = String(st?.notification_email || "").split(",").map((x: string) => x.trim()).filter(Boolean);
     if (st?.email_notifications_enabled && key && to.length) {
       const rowsHtml = ([

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { getCaseStudiesByService, FormattedCaseStudy } from '@/data/bulkCaseStudiesAdapter';
 import { useCaseStudies } from "@/hooks/useCaseStudies";
+import { IllustrativeBadge, IllustrativeNote } from "@/components/CaseStudyLabels";
 import CaseStudyPopup from '@/components/CaseStudyPopup';
 
 const ProductCatalogingPage = () => {
@@ -36,6 +37,7 @@ const ProductCatalogingPage = () => {
       description: study.description,
       industry: study.industry,
       client_name: study.client_name,
+      data_status: study.dataStatus,
       image_url: study.imageUrl,
       results: {
         [study.results.metric1.label]: study.results.metric1.value,
@@ -206,7 +208,7 @@ const ProductCatalogingPage = () => {
                 className="w-full sm:w-auto border-slate-300 bg-white/90 hover:bg-slate-50 text-slate-800 px-8 py-6 text-base rounded-xl backdrop-blur-md shadow-xs transition-all hover:border-slate-400"
               >
                 <Link to="/case-studies">
-                  View Success Stories
+                  View Case Studies
                 </Link>
               </Button>
             </div>
@@ -368,14 +370,15 @@ const ProductCatalogingPage = () => {
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-16">
                 <span className="inline-block px-3.5 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-wider mb-3">
-                  Documented Impact
+                  Our Approach
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">
                   Catalog Management Case Studies ({caseStudies.length})
                 </h2>
                 <p className="text-slate-600 max-w-xl mx-auto text-base">
-                  Real SKU expansions, variation reorganizations, and error resolutions for enterprise catalogs.
+                  How we handle SKU expansions, variation clean-ups and catalog errors: the challenge, the strategy and the outcome.
                 </p>
+                <IllustrativeNote studies={caseStudies} />
               </div>
 
               <div className="grid md:grid-cols-2 gap-8">
@@ -394,6 +397,7 @@ const ProductCatalogingPage = () => {
                             <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
                               {study.client_name}
                             </span>
+                            <IllustrativeBadge status={study.dataStatus} />
                           </div>
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-slate-700 border border-slate-200">
                             {study.channel}

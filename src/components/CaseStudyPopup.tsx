@@ -1,6 +1,7 @@
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ServiceCaseStudy } from '@/hooks/useServiceData';
+import { IllustrativeBadge, isIllustrative } from "@/components/CaseStudyLabels";
 import { X, CheckCircle, TrendingUp, Award, Target } from 'lucide-react';
 
 interface CaseStudyPopupProps {
@@ -11,6 +12,7 @@ interface CaseStudyPopupProps {
 
 const CaseStudyPopup = ({ caseStudy, isOpen, onClose }: CaseStudyPopupProps) => {
   if (!caseStudy) return null;
+  const illustrative = isIllustrative(caseStudy.data_status);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -33,7 +35,8 @@ const CaseStudyPopup = ({ caseStudy, isOpen, onClose }: CaseStudyPopupProps) => 
                 <DialogTitle className="text-2xl font-bold text-slate-900 mb-1 text-left">
                   {caseStudy.title}
                 </DialogTitle>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
+                  <IllustrativeBadge status={caseStudy.data_status} />
                   {caseStudy.client_name && (
                     <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
                       {caseStudy.client_name}
@@ -67,7 +70,7 @@ const CaseStudyPopup = ({ caseStudy, isOpen, onClose }: CaseStudyPopupProps) => 
             <div className="bg-gradient-to-r from-green-50 to-emerald-50/30 rounded-xl p-6 border border-green-200">
               <div className="flex items-center gap-3 mb-6">
                 <TrendingUp className="w-5 h-5 text-green-600" />
-                <h3 className="text-xl font-semibold text-slate-900">Results Achieved</h3>
+                <h3 className="text-xl font-semibold text-slate-900">{illustrative ? "Example Results" : "Results Achieved"}</h3>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -127,26 +130,11 @@ const CaseStudyPopup = ({ caseStudy, isOpen, onClose }: CaseStudyPopupProps) => 
             </div>
           </div>
           
-          {/* Trust Indicators */}
-          <div className="text-center py-6 border-t border-slate-200">
-            <p className="text-sm text-slate-600 mb-4">
-              This case study represents real results achieved for our clients. Individual results may vary based on business goals, market conditions, and implementation.
-            </p>
-            <div className="flex items-center justify-center gap-6 text-xs text-slate-500">
-              <span className="flex items-center gap-1">
-                <CheckCircle className="w-3 h-3" />
-                Verified Results
-              </span>
-              <span className="flex items-center gap-1">
-                <CheckCircle className="w-3 h-3" />
-                Client Approved
-              </span>
-              <span className="flex items-center gap-1">
-                <CheckCircle className="w-3 h-3" />
-                Real Performance Data
-              </span>
-            </div>
-          </div>
+          <p className="text-center py-6 border-t border-slate-200 text-sm text-slate-600">
+            {illustrative
+              ? "This is an illustrative example. It shows how we approach a situation like this. The brand and figures are not from a real client account."
+              : "Individual results vary based on business goals, market conditions, and implementation."}
+          </p>
         </div>
       </DialogContent>
     </Dialog>

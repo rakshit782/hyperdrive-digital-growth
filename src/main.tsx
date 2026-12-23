@@ -19,7 +19,7 @@ const prerendered = container.hasChildNodes();
 // Same startup path as before. Skip image mutations when the server already
 // rendered the body, so hydration sees the original markup.
 performanceOptimizer.init({ skipImageMutations: prerendered });
-performanceOptimizer.registerServiceWorker();
+performanceOptimizer.removeServiceWorker();
 
 const app = (
   <React.StrictMode>

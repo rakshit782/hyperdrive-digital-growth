@@ -23,6 +23,7 @@ export interface ServiceCaseStudy {
   client_name: string;
   industry: string;
   image_url: string;
+  data_status?: string;
   results: Record<string, any>;
   is_active: boolean;
   is_featured: boolean;

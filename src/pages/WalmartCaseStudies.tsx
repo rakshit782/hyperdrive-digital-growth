@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { getCaseStudiesByService, FormattedCaseStudy } from "@/data/bulkCaseStudiesAdapter";
 import { useCaseStudies } from "@/hooks/useCaseStudies";
+import { IllustrativeBadge, IllustrativeNote } from "@/components/CaseStudyLabels";
 import CaseStudyPopup from "@/components/CaseStudyPopup";
 
 const WalmartCaseStudies = () => {
@@ -21,6 +22,7 @@ const WalmartCaseStudies = () => {
       description: study.description,
       industry: study.industry,
       client_name: study.client_name,
+      data_status: study.dataStatus,
       image_url: study.imageUrl,
       results: {
         [study.results.metric1.label]: study.results.metric1.value,
@@ -34,8 +36,8 @@ const WalmartCaseStudies = () => {
   return (
     <>
       <SEOHead 
-        title="Walmart Advertising Case Studies | Marketplace Success Stories"
-        description="See how our Walmart Connect advertising strategies helped brands achieve 300-450% ROAS increases on Walmart marketplace."
+        title="Walmart Advertising Case Studies | AMZ AD SCOUT"
+        description="See how we approach Walmart Connect advertising: the challenge, the strategy and the outcome."
         keywords="Walmart advertising case studies, Walmart Connect success stories, Walmart marketplace results, walmart advertising case studies, walmart connect case studies, walmart marketplace success, walmart advertising results, walmart ppc success, walmart sponsored products, walmart display ads, walmart connect roi, walmart sales growth, walmart advertising roi, walmart seller success, marketplace advertising success, walmart brand amplifier, walmart video ads, walmart search ads, omnichannel advertising, walmart retail media, walmart dsp, walmart audience targeting, walmart product targeting, walmart category targeting, walmart keyword optimization, walmart bid optimization, walmart campaign optimization, walmart seasonal success, walmart grocery advertising, walmart online grocery, walmart pickup delivery ads, walmart fulfillment services, walmart wfs success, walmart seller central, walmart item setup, walmart content optimization, walmart enhanced content, walmart rich media, walmart product reviews, walmart ratings optimization, walmart search ranking, walmart organic growth, walmart conversion rate, walmart basket size, walmart average order value, walmart customer acquisition, walmart repeat purchase, walmart customer loyalty, walmart promotional success, walmart rollback campaigns, walmart clearance optimization, walmart price competitiveness, walmart shipping optimization, walmart two day shipping, walmart free shipping, walmart site to store"
       />
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
@@ -48,7 +50,7 @@ const WalmartCaseStudies = () => {
               <div className="text-center max-w-4xl mx-auto">
                 <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full border border-blue-100 mb-6">
                   <Star className="w-4 h-4 text-blue-600" />
-                  <span className="text-sm font-medium text-blue-700">Walmart Success Stories</span>
+                  <span className="text-sm font-medium text-blue-700">Walmart Advertising Portfolio</span>
                 </div>
                 <h1 className="text-4xl md:text-6xl font-bold text-slate-900 mb-6">
                   Walmart Connect
@@ -57,8 +59,9 @@ const WalmartCaseStudies = () => {
                   </span>
                 </h1>
                 <p className="text-xl text-slate-600 leading-relaxed">
-                  Discover how our Walmart advertising expertise has helped brands dominate the marketplace with strategic campaigns that drive exceptional growth and ROI.
+                  See how we approach Walmart Connect advertising: the challenge, the strategy and the outcome.
                 </p>
+                <IllustrativeNote studies={caseStudies} />
               </div>
             </div>
           </section>
@@ -82,6 +85,7 @@ const WalmartCaseStudies = () => {
                             <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-medium">
                               {study.client_name}
                             </span>
+                            <IllustrativeBadge status={study.dataStatus} />
                           </div>
                           <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
                             {study.channel}
@@ -140,7 +144,7 @@ const WalmartCaseStudies = () => {
                     Ready to Dominate Walmart Marketplace?
                   </h2>
                   <p className="text-slate-600 mb-8 max-w-xl mx-auto">
-                    Get your free Walmart Connect audit and discover how we can replicate these success stories for your brand.
+                    Get your free Walmart Connect audit and see where your account can grow.
                   </p>
                   <Button 
                     asChild

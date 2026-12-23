@@ -95,7 +95,7 @@ const AmazonAdsPartner = () => {
                     <Link to="/contact" aria-label="Get Free Consultation — Contact">Get Free Consultation</Link>
                   </Button>
                   <Button asChild size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 w-full sm:w-auto">
-                    <Link to="/case-studies">View Success Stories</Link>
+                    <Link to="/case-studies">View Case Studies</Link>
                   </Button>
                 </div>
               </div>

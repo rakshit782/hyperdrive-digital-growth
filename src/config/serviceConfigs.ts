@@ -32,7 +32,7 @@ export const amazonConfig: ServicePageConfig = {
   subtitle: 'Expert PPC & Marketplace Optimization',
   heroDescription: 'Maximize your sales on Amazon with our proven advertising strategies. We help brands achieve 350% average sales growth through expert PPC management, listing optimization, and strategic campaign planning. We are not affiliated with or endorsed by Amazon.',
   primaryButtonText: 'Get Free Audit',
-  secondaryButtonText: 'View Success Stories',
+  secondaryButtonText: 'View Case Studies',
   primaryButtonUrl: '/contact',
   secondaryButtonUrl: '/amazon-case-studies',
   services: [
@@ -99,7 +99,7 @@ export const googleConfig: ServicePageConfig = {
   subtitle: 'Expert Google Ads & Search Marketing',
   heroDescription: 'Drive targeted traffic and conversions with strategic Google Ads campaigns. We help businesses achieve exceptional ROI through expert PPC management and search marketing optimization.',
   primaryButtonText: 'Get Free Google Audit',
-  secondaryButtonText: 'View Success Stories',
+  secondaryButtonText: 'View Case Studies',
   primaryButtonUrl: '/contact',
   secondaryButtonUrl: '/case-studies',
   services: [

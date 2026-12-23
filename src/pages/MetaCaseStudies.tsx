@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { getCaseStudiesByService, FormattedCaseStudy } from "@/data/bulkCaseStudiesAdapter";
 import { useCaseStudies } from "@/hooks/useCaseStudies";
+import { IllustrativeBadge, IllustrativeNote } from "@/components/CaseStudyLabels";
 import CaseStudyPopup from "@/components/CaseStudyPopup";
 
 const MetaCaseStudies = () => {
@@ -21,6 +22,7 @@ const MetaCaseStudies = () => {
       description: study.description,
       industry: study.industry,
       client_name: study.client_name,
+      data_status: study.dataStatus,
       image_url: study.imageUrl,
       results: {
         [study.results.metric1.label]: study.results.metric1.value,
@@ -34,8 +36,8 @@ const MetaCaseStudies = () => {
   return (
     <>
       <SEOHead 
-        title="Meta Advertising Case Studies | Facebook & Instagram Success"
-        description="Discover how our Meta advertising strategies helped brands achieve 350-520% ROAS increases on Facebook and Instagram."
+        title="Meta Advertising Case Studies | AMZ AD SCOUT"
+        description="See how we approach Facebook, Instagram and Google advertising: the challenge, the strategy and the outcome."
         keywords="Meta advertising case studies, Facebook ads success stories, Instagram marketing results, meta advertising case studies, facebook advertising case studies, instagram advertising case studies, social media advertising success, facebook ads results, instagram ads results, meta ads roi, social commerce case studies, facebook marketing success, instagram marketing success, meta business success, social media growth, facebook campaign results, instagram campaign results, influencer marketing case studies, ugc campaign success, video ads results, story ads success, reels advertising, facebook shops success, instagram shopping, catalog sales, dynamic ads results, collection ads, carousel ads success, lead generation facebook, lead ads results, messenger ads, whatsapp business ads, audience targeting success, lookalike audience results, custom audience success, pixel optimization, conversion api results, ios 14 solutions, attribution success, retargeting campaigns, remarketing success, funnel optimization, awareness campaigns, consideration campaigns, conversion campaigns, brand awareness results, engagement rate improvement, follower growth, community building, page growth, group marketing, event promotion success, local business success, ecommerce facebook, dtc brand success, b2b facebook ads, saas lead generation, app install campaigns, mobile app growth, customer acquisition facebook, cac reduction, ltv optimization, roas improvement meta, cpm optimization, cpc reduction, ctr improvement, conversion rate facebook"
       />
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
@@ -47,7 +49,7 @@ const MetaCaseStudies = () => {
             <div className="text-center max-w-4xl mx-auto">
               <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full border border-blue-100 mb-6">
                 <Star className="w-4 h-4 text-blue-600" />
-                <span className="text-sm font-medium text-blue-700">Meta Success Stories</span>
+                <span className="text-sm font-medium text-blue-700">Meta Advertising Portfolio</span>
               </div>
               <h1 className="text-4xl md:text-6xl font-bold text-slate-900 mb-6">
                 Meta Advertising
@@ -56,8 +58,9 @@ const MetaCaseStudies = () => {
                 </span>
               </h1>
               <p className="text-xl text-slate-600 leading-relaxed">
-                Explore real success stories from our Meta advertising campaigns. See how strategic Facebook and Instagram marketing drives exceptional business growth.
+                See how we plan and run Facebook, Instagram and Google campaigns: the challenge, the strategy and the outcome.
               </p>
+              <IllustrativeNote studies={caseStudies} />
             </div>
           </div>
         </section>
@@ -81,6 +84,7 @@ const MetaCaseStudies = () => {
                           <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-medium">
                             {study.client_name}
                           </span>
+                          <IllustrativeBadge status={study.dataStatus} />
                         </div>
                         <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
                           {study.channel}

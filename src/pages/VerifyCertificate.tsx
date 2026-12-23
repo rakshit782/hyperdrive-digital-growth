@@ -26,7 +26,7 @@ const formatDate = (value?: string | null) => {
 
 const VerifyCertificate = () => {
   const [params, setParams] = useSearchParams();
-  const [code, setCode] = useState(params.get("id") || "");
+  const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ found: boolean; certificate?: Certificate } | null>(null);
   const [searched, setSearched] = useState("");
@@ -56,7 +56,11 @@ const VerifyCertificate = () => {
 
   useEffect(() => {
     const initial = params.get("id");
-    if (initial) runSearch(initial);
+    if (initial) {
+      // Not the initial state: the prerendered page has no ID, and hydration must match it.
+      setCode(initial);
+      runSearch(initial);
+    }
   }, []);
 
   // Browsers name the saved PDF after the page title. It is only changed while printing, so interns'

@@ -6,6 +6,7 @@ import CaseStudyPopup from "@/components/CaseStudyPopup";
 import { ArrowUpRight, TrendingUp, Target, DollarSign, Search, Filter, Sparkles } from "lucide-react";
 import type { FormattedCaseStudy } from "@/data/bulkCaseStudiesAdapter";
 import { useCaseStudies } from "@/hooks/useCaseStudies";
+import { IllustrativeBadge, IllustrativeNote } from "@/components/CaseStudyLabels";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
@@ -24,6 +25,7 @@ export const CaseStudies = () => {
       description: study.description,
       industry: study.industry,
       client_name: study.client_name || "Confidential Client",
+      data_status: study.dataStatus,
       image_url: study.imageUrl || study.image_url,
       results: {
         [study.results.metric1.label]: study.results.metric1.value,
@@ -67,7 +69,7 @@ export const CaseStudies = () => {
     <>
       <SEOHead
         title="E-commerce Advertising Case Studies | AMZ AD SCOUT"
-        description="Explore 160+ real brand performance case studies across Amazon, Walmart, Meta and Google ads. Discover proven growth metrics, ACOS reductions and ROAS lift."
+        description="Explore case studies across Amazon, Walmart, Meta and Google ads: the challenge, the strategy and the outcome for each."
         keywords="amazon advertising case studies, walmart advertising results, e-commerce success stories, amazon ppc case studies, marketplace growth results, proven advertising results"
         canonical={typeof window !== "undefined" ? window.location.href : ""}
       />
@@ -78,14 +80,15 @@ export const CaseStudies = () => {
           <div className="max-w-5xl mx-auto px-6 text-center">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-100/80 border border-blue-200 text-blue-800 text-sm font-semibold mb-6 shadow-sm">
               <Sparkles className="w-4 h-4 text-blue-600" />
-              <span>{caseStudies.length} Verified Brand Case Studies</span>
+              <span>{caseStudies.length} Case Studies</span>
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 bg-clip-text text-transparent mb-6 tracking-tight">
               E-commerce Growth Case Studies
             </h1>
             <p className="text-lg md:text-xl text-slate-600 leading-relaxed max-w-3xl mx-auto">
-              Real performance results across Amazon, Walmart Connect, Meta Ads and Google. Explore verified growth metrics, spend efficiencies, and organic keyword rank gains.
+              How we approach Amazon, Walmart Connect, Meta and Google campaigns: the challenge, the strategy and the outcome.
             </p>
+            <IllustrativeNote studies={caseStudies} />
 
             {/* Search and Filters Bar */}
             <div className="mt-10 bg-white/90 backdrop-blur-md rounded-2xl p-4 shadow-xl border border-slate-200/80 max-w-4xl mx-auto">
@@ -178,6 +181,7 @@ export const CaseStudies = () => {
                         </span>
                       </div>
 
+                      <div className="mb-3"><IllustrativeBadge status={study.dataStatus} /></div>
                       <h3 className="text-xl font-bold text-slate-900 mb-3 leading-snug group-hover:text-blue-600 transition-colors">
                         {study.title}
                       </h3>

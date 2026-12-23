@@ -1,7 +1,7 @@
 // public.site_settings (row id = 1). Visitors get only public fields; admins also get email settings
 // (with the Resend key masked). The Resend key is encrypted at rest and only decrypted on the server.
 import type { Db } from "./db.js";
-import { decryptSecret, encryptSecret, maskKey } from "./secrets.js";
+import { decryptSecret, encryptSecret, maskKey, readResendKey } from "./secrets.js";
 
 const COLS = `rating_value, review_count, review_source_url, rating_visible, resend_api_key, notification_email,
   email_notifications_enabled, email_subject_template, email_html_template, footer_email, footer_address,
@@ -41,12 +41,13 @@ function shape(r: any, admin: boolean) {
 
 export async function getSettings(db: Db, admin: boolean) {
   const rows = await db.q(`SELECT ${COLS} FROM public.site_settings WHERE id = 1`);
+  if (admin) await readResendKey(db, rows[0]?.resend_api_key); // upgrades an old-format key
   return shape(rows[0], admin);
 }
 
 export async function getResendKey(db: Db): Promise<string | null> {
   const rows = await db.q<{ resend_api_key: string | null }>("SELECT resend_api_key FROM public.site_settings WHERE id = 1");
-  return decryptSecret(rows[0]?.resend_api_key ?? null);
+  return readResendKey(db, rows[0]?.resend_api_key);
 }
 
 /** Same merge rules as the old browser code: omitted fields keep their stored value; a masked key ("abcde...wxyz") is ignored. */

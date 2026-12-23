@@ -4,32 +4,12 @@ export class PerformanceOptimizer {
   private static instance: PerformanceOptimizer;
   private observers: Map<string, PerformanceObserver> = new Map();
   private started = false;
-  private serviceWorkerRegistered = false;
 
   static getInstance(): PerformanceOptimizer {
     if (!PerformanceOptimizer.instance) {
       PerformanceOptimizer.instance = new PerformanceOptimizer();
     }
     return PerformanceOptimizer.instance;
-  }
-
-  // Preload critical resources
-  preloadCriticalResources() {
-    const criticalUrls = [
-      '/fonts/inter-var.woff2',
-      '/images/hero-bg.webp'
-    ];
-
-    criticalUrls.forEach(url => {
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.href = url;
-      link.as = url.includes('.woff') ? 'font' : 'image';
-      if (url.includes('.woff')) {
-        link.crossOrigin = 'anonymous';
-      }
-      document.head.appendChild(link);
-    });
   }
 
   // Implement intersection observer for lazy loading
@@ -139,7 +119,6 @@ export class PerformanceOptimizer {
     const skipImageMutations = options?.skipImageMutations === true;
     // Run immediately
     this.addResourceHints();
-    this.preloadCriticalResources();
 
     const runDomPasses = () => {
       this.setupLazyLoading();
@@ -161,46 +140,12 @@ export class PerformanceOptimizer {
     });
   }
 
-  // Service Worker registration for caching
-  registerServiceWorker() {
-    if (this.serviceWorkerRegistered) return;
-    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
-      this.serviceWorkerRegistered = true;
-      window.addEventListener('load', () => {
-        // Unregister existing service workers first to ensure clean state
-        navigator.serviceWorker.getRegistrations().then(registrations => {
-          registrations.forEach(registration => {
-            registration.unregister();
-          });
-        });
-
-        // Register new service worker
-        navigator.serviceWorker.register('/sw.js')
-          .then(registration => {
-            console.log('SW registered: ', registration);
-            
-            // Force update check on every page load
-            registration.update();
-            
-            // Listen for updates
-            registration.addEventListener('updatefound', () => {
-              const newWorker = registration.installing;
-              if (newWorker) {
-                newWorker.addEventListener('statechange', () => {
-                  if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                    // New service worker available, reload to activate
-                    console.log('New service worker available, reloading...');
-                    window.location.reload();
-                  }
-                });
-              }
-            });
-          })
-          .catch(registrationError => {
-            console.log('SW registration failed: ', registrationError);
-          });
-      });
-    }
+  // The site no longer uses a service worker: remove any left from earlier visits.
+  removeServiceWorker() {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.getRegistrations()
+      .then((registrations) => registrations.forEach((r) => r.unregister()))
+      .catch(() => { /* storage blocked: nothing to remove */ });
   }
 }
 

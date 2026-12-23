@@ -7,6 +7,7 @@ import { ArrowRight, CheckCircle, TrendingUp, Sparkles } from "lucide-react";
 import CaseStudyPopup from "./CaseStudyPopup";
 import type { FormattedCaseStudy } from "@/data/bulkCaseStudiesAdapter";
 import { useCaseStudies } from "@/hooks/useCaseStudies";
+import { IllustrativeBadge, IllustrativeNote } from "@/components/CaseStudyLabels";
 
 const CaseStudies = () => {
   const [selectedCaseStudy, setSelectedCaseStudy] = useState<any>(null);
@@ -23,6 +24,7 @@ const CaseStudies = () => {
       description: study.description,
       industry: study.industry,
       client_name: study.client_name,
+      data_status: study.dataStatus,
       image_url: study.imageUrl,
       results: {
         [study.results.metric1.label]: study.results.metric1.value,
@@ -44,11 +46,12 @@ const CaseStudies = () => {
         <div className="container mx-auto px-6">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Success Stories from Our Clients
+              E-commerce Growth Case Studies
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Discover how we've helped businesses like yours achieve remarkable growth and success.
+              See how we approach common marketplace challenges, from strategy to outcome.
             </p>
+            <IllustrativeNote studies={displayStudies} />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -63,6 +66,7 @@ const CaseStudies = () => {
                         <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-medium">
                           {study.client_name}
                         </span>
+                        <IllustrativeBadge status={study.dataStatus} />
                       </div>
                       <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold border border-slate-200">
                         {study.channel}
