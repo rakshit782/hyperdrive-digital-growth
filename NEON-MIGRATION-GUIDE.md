@@ -34,51 +34,12 @@
 3. Copy the contents of `neon-db-schema.sql`
 4. Execute the SQL to create all tables
 
-### Step 2: Create Your Admin User
-Since you want to use `rakshit@amzadscout.com` with password `Rakshit@@1234`, you have two options:
-
-**Option A: Use the Signup Endpoint (Recommended)**
-```bash
-# Make a POST request to create the admin user
-curl -X POST https://hznbshxhmhtenxcuffhx.supabase.co/functions/v1/neon-auth-signup \
-  -H "Content-Type: application/json" \
-  -H "apikey: YOUR_SUPABASE_ANON_KEY" \
-  -d '{
-    "email": "rakshit@amzadscout.com",
-    "password": "Rakshit@@1234",
-    "full_name": "Rakshit"
-  }'
-```
-
-Then run this SQL in Neon to grant admin role:
-```sql
-UPDATE user_roles 
-SET role = 'admin' 
-WHERE user_id = (SELECT id FROM users WHERE email = 'rakshit@amzadscout.com');
-```
-
-**Option B: Direct SQL Insert**
-```sql
--- First, generate a bcrypt hash for your password
--- You can use online tools like: https://bcrypt-generator.com/
--- Password: Rakshit@@1234
-
-INSERT INTO users (email, password_hash, full_name)
-VALUES ('rakshit@amzadscout.com', '$2a$10$YOUR_BCRYPT_HASH_HERE', 'Rakshit');
-
--- Then create admin role
-INSERT INTO user_roles (user_id, role)
-SELECT id, 'admin'
-FROM users 
-WHERE email = 'rakshit@amzadscout.com';
-```
+### Step 2: Add Users
+Sign-up is closed. An existing admin adds users from **Dashboard > Team & Users**.
+Never write a real password in this repository.
 
 ### Step 3: Test the Authentication
-1. Go to `/dashboard/login`
-2. Enter your credentials:
-   - Email: `rakshit@amzadscout.com`
-   - Password: `Rakshit@@1234`
-3. You should be logged in and able to manage pricing plans!
+Go to `/dashboard/login` and sign in with your own credentials.
 
 ### Step 4: Migrate Existing Data (If Any)
 If you have existing data in Supabase tables that you want to keep:

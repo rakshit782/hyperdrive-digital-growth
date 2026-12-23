@@ -1,8 +1,8 @@
 // Save a website lead to Neon (public.leads) and send the email alert configured in site settings.
-import type { Db } from "./db.js";
+import { cleanText, safeJson, type Db } from "./db.js";
 import { decryptSecret, escapeHtml as esc, sendResend } from "./secrets.js";
 
-const s = (v: unknown, n = 2000) => (v == null || v === "" ? null : String(v).trim().slice(0, n));
+const s = (v: unknown, n = 2000) => (v == null || v === "" ? null : cleanText(String(v).trim().slice(0, n)));
 
 export async function saveLead(db: Db, b: Record<string, any>, env: { resendKey?: string; fetch?: typeof fetch } = {}) {
   const name = s(b.name, 200), email = s(b.email, 320);
@@ -30,8 +30,8 @@ export async function saveLead(db: Db, b: Record<string, any>, env: { resendKey?
      RETURNING id, lead_number`,
     [lead.name, lead.email, lead.phone, lead.company, lead.brand_name, lead.website_url, lead.amazon_store_url, lead.walmart_store_url,
      lead.source, lead.notes, leadNumber, lead.audit_type, lead.current_spend, lead.goals,
-     JSON.stringify(b.uploadedFiles && typeof b.uploadedFiles === "object" ? b.uploadedFiles : {}).slice(0, 20000),
-     JSON.stringify(b.formSecurity && typeof b.formSecurity === "object" ? b.formSecurity : {}).slice(0, 5000)],
+     safeJson(b.uploadedFiles, 20000),
+     safeJson(b.formSecurity, 5000)],
   );
   const saved = rows[0];
 

@@ -52,6 +52,24 @@ export function readBody(req: any): Record<string, any> {
   return b;
 }
 
+/** The visitor's IP. Vercel sets x-forwarded-for itself, so callers can't fake it. */
+export const clientIp = (req: any): string =>
+  String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "").split(",")[0].trim();
+
+/** Remove what Postgres can't store: NUL characters and half emoji left by cutting text. */
+export const cleanText = (v: string) => Buffer.from(v.replace(/\0/g, "")).toString();
+
+/** JSON for a jsonb column that is always valid and at most `max` characters. Long text is shortened
+ *  before encoding; cutting the encoded JSON would break it and fail the whole INSERT. */
+export function safeJson(value: unknown, max: number): string {
+  if (!value || typeof value !== "object") return "{}";
+  for (const textMax of [max, 1000, 200]) {
+    const out = JSON.stringify(value, (_k, v) => (typeof v === "string" ? cleanText(v.slice(0, textMax)) : v));
+    if (out.length <= max && !out.includes("\\u0000")) return out;
+  }
+  return JSON.stringify({ truncated: true });
+}
+
 export class HttpError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }

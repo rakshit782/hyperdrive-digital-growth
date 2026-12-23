@@ -2,6 +2,7 @@
 // neon-auth-*: same password hashing, same HS256 tokens (JWT_SECRET) and the same response shapes.
 import { createHmac } from "node:crypto";
 import { verifyJwt, type Db } from "./db.js";
+import { allow, clearLimit } from "./rate-limit.js";
 import { hashPassword, isLegacyHash, verifyPassword } from "./passwords.js";
 
 const ACCESS_TTL = 60 * 60;            // 1 hour
@@ -25,17 +26,24 @@ function tokens(userId: string, email: string, secret: string) {
 }
 
 
-export async function authAction(db: Db, action: string, body: Record<string, any>, bearer: string, secret?: string): Promise<R> {
+export async function authAction(db: Db, action: string, body: Record<string, any>, bearer: string, secret?: string, ip?: string): Promise<R> {
   if (!secret) return { status: 500, body: { error: "JWT_SECRET is not set in the Vercel project." } };
 
   if (action === "login") {
     const email = String(body.email ?? "").trim();
     const password = String(body.password ?? "");
     if (!email || !password) return { status: 400, body: { error: "Email and password are required" } };
+    // Counted before the password check so parallel guesses can't slip past; cleared on success.
+    const account = email.toLowerCase();
+    if (!(await allow(db, "loginIp", ip)) || !(await allow(db, "loginAccount", account))) {
+      return { status: 429, body: { error: "Too many sign-in attempts. Please wait 15 minutes and try again." } };
+    }
     const rows = await db.q<{ id: string; email: string; password_hash: string; full_name: string | null }>(
       "SELECT id, email, password_hash, full_name FROM users WHERE lower(email) = lower($1) LIMIT 1", [email]);
     const user = rows[0];
     if (!user || !(await verifyPassword(password, user.password_hash))) return { status: 401, body: { error: "Invalid credentials" } };
+    await clearLimit(db, "loginIp", ip);
+    await clearLimit(db, "loginAccount", account);
     // Upgrade old unsalted SHA-256 hashes to scrypt now that we have the plain password.
     if (isLegacyHash(user.password_hash)) {
       await db.q("UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1", [user.id, await hashPassword(password)]);
