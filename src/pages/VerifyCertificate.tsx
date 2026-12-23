@@ -15,12 +15,13 @@ import QRCode from "qrcode";
 import { certificateService, Certificate } from "@/services/certificateService";
 import { toast } from "sonner";
 
+// Dates are stored without a time, so format them in UTC or visitors west of it see the day before.
 const formatDate = (value?: string | null) => {
   if (!value) return "-";
   const d = new Date(value);
   return isNaN(d.getTime())
     ? String(value)
-    : d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
+    : d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 };
 
 const VerifyCertificate = () => {
@@ -28,6 +29,8 @@ const VerifyCertificate = () => {
   const [code, setCode] = useState(params.get("id") || "");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ found: boolean; certificate?: Certificate } | null>(null);
+  const [searched, setSearched] = useState("");
+  const [error, setError] = useState("");
   const [qrUrl, setQrUrl] = useState<string>("");
   const [copied, setCopied] = useState(false);
 
@@ -35,11 +38,14 @@ const VerifyCertificate = () => {
     if (!value.trim()) return;
     setLoading(true);
     setResult(null);
+    setError("");
+    setSearched(value.trim());
     try {
       const data = await certificateService.verify(value.trim());
       setResult(data);
     } catch (e) {
-      setResult({ found: false });
+      // A failed request says nothing about the certificate, so never report it as "not found".
+      setError("We couldn't check this certificate right now. Please try again in a moment.");
     } finally {
       setLoading(false);
     }
@@ -84,13 +90,18 @@ const VerifyCertificate = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950 font-sans selection:bg-primary/20 selection:text-primary">
+    <div className="min-h-screen print:min-h-0 print:bg-white bg-slate-50/50 dark:bg-slate-950 font-sans selection:bg-primary/20 selection:text-primary">
       <SEOHead
         title="Verify Internship Certificate | AMZ AD SCOUT"
         description="Verify the authenticity and credentials of an official AMZ AD SCOUT internship certificate."
         canonical="https://www.amzadscout.com/verify-certificate"
         robots="noindex, follow"
       />
+      {/* Print / Save as PDF: one A4 page with its colours kept */}
+      <style>{`@media print {
+        @page { size: A4 portrait; margin: 10mm; }
+        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      }`}</style>
       <div className="print:hidden">
         <Header />
       </div>
@@ -123,8 +134,8 @@ const VerifyCertificate = () => {
               <Input
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="Enter Certificate ID (e.g. AMZ/JAI/HROPS/2026/09/884710)"
-                className="bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-white border-white/20 h-13 pl-4 pr-10 text-sm sm:text-base shadow-xl rounded-xl focus-visible:ring-2 focus-visible:ring-primary font-mono tracking-wide placeholder:font-sans placeholder:text-muted-foreground placeholder:text-sm"
+                placeholder="Enter Certificate ID (e.g. AMZ/JAI/PPC/2026/01/IN/123456)"
+                className="bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-white border-white/20 h-12 pl-4 pr-10 text-sm sm:text-base shadow-xl rounded-xl focus-visible:ring-2 focus-visible:ring-primary font-mono tracking-wide placeholder:font-sans placeholder:text-muted-foreground placeholder:text-sm"
               />
               {code && (
                 <button
@@ -141,7 +152,7 @@ const VerifyCertificate = () => {
               type="submit" 
               size="lg" 
               disabled={loading || !code.trim()} 
-              className="h-13 px-7 rounded-xl font-semibold shadow-lg shadow-primary/25 cursor-pointer bg-gradient-to-r from-blue-600 to-primary hover:from-blue-700 hover:to-primary/95 text-white"
+              className="h-12 px-7 rounded-xl font-semibold shadow-lg shadow-primary/25 cursor-pointer bg-gradient-to-r from-blue-600 to-primary hover:from-blue-700 hover:to-primary/95 text-white"
             >
               {loading ? (
                 <>
@@ -159,13 +170,22 @@ const VerifyCertificate = () => {
 
           {/* Quick Helper */}
           <p className="text-xs text-slate-400 font-mono">
-            Sample format: <span className="text-slate-300">AMZ/JAI/HROPS/2026/09/884710</span>
+            Sample format: <span className="text-slate-300">AMZ/JAI/PPC/2026/01/IN/123456</span>
           </p>
         </div>
       </section>
 
       {/* Main Content Area */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 mb-20 relative z-20">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 mb-20 relative z-20 print:p-0 print:m-0 print:max-w-none">
+        {error && (
+          <Card role="alert" className="border-amber-500/40 bg-card shadow-xl rounded-2xl">
+            <CardContent className="p-8 text-center space-y-4">
+              <p className="text-sm text-foreground">{error}</p>
+              <Button variant="outline" size="sm" onClick={() => runSearch(searched)}>Try again</Button>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Certificate Not Found State */}
         {result && !result.found && (
           <Card className="border-rose-500/30 bg-card shadow-xl rounded-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
@@ -178,14 +198,14 @@ const VerifyCertificate = () => {
                   Certificate Not Found
                 </h3>
                 <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                  We could not find an issued record matching <span className="font-mono text-foreground font-semibold">"{code}"</span>. Please check for typos or contact administration.
+                  We could not find an issued record matching <span className="font-mono text-foreground font-semibold">"{searched}"</span>. Please check for typos or contact administration.
                 </p>
               </div>
               <div className="pt-2">
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  onClick={() => setCode("")}
+                  onClick={() => { setCode(""); setResult(null); setParams({}); }}
                   className="text-xs"
                 >
                   Clear & Try Again
@@ -202,7 +222,7 @@ const VerifyCertificate = () => {
             <div
               className={`rounded-2xl p-5 sm:p-6 border shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
                 isValid
-                  ? "bg-white dark:bg-slate-900 border-emerald-500/40 text-slate-900 dark:text-slate-100"
+                  ? "print:hidden bg-white dark:bg-slate-900 border-emerald-500/40 text-slate-900 dark:text-slate-100"
                   : "bg-white dark:bg-slate-900 border-rose-500/40 text-slate-900 dark:text-slate-100"
               }`}
             >
@@ -238,7 +258,7 @@ const VerifyCertificate = () => {
               </div>
 
               {/* Action Buttons in header */}
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-end print:hidden">
+              {isValid && <div className="flex items-center gap-2 w-full sm:w-auto justify-end print:hidden">
                 <Button
                   variant="outline"
                   size="sm"
@@ -257,13 +277,20 @@ const VerifyCertificate = () => {
                   <Printer className="h-3.5 w-3.5" />
                   Print / PDF
                 </Button>
-              </div>
+              </div>}
             </div>
 
-            {/* Certificate Canvas / Card */}
+            {!isValid && (
+              <p className="text-center text-sm text-muted-foreground">
+                The certificate issued to <strong className="text-foreground">{cert.student_name}</strong> has been revoked by AMZ AD SCOUT and is no longer valid.
+              </p>
+            )}
+
+            {/* Certificate Canvas / Card: only for valid certificates, so a revoked one can't be printed */}
+            {isValid && <>
             <div className="relative rounded-3xl bg-white text-slate-900 border-8 border-slate-900/10 p-4 sm:p-8 shadow-2xl overflow-hidden print:p-0 print:border-0 print:shadow-none">
               {/* Elegant Geometric Border Frame */}
-              <div className="relative border-4 border-double border-slate-900/80 rounded-2xl p-6 sm:p-14 text-center overflow-hidden bg-gradient-to-b from-white via-slate-50/40 to-white">
+              <div className="relative border-4 border-double border-slate-900/80 rounded-2xl p-6 sm:p-14 print:p-10 text-center overflow-hidden bg-gradient-to-b from-white via-slate-50/40 to-white">
                 {/* Watermark Logo Background */}
                 <div 
                   className="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none select-none"
@@ -374,7 +401,7 @@ const VerifyCertificate = () => {
                   {/* Left: Organization Seal */}
                   <div className="flex items-center gap-3 text-left">
                     <div className="h-14 w-14 rounded-full border-2 border-dashed border-amber-600 flex items-center justify-center p-1 text-amber-700">
-                      <div className="h-full w-full rounded-full border border-amber-600 flex items-center justify-center text-[9px] font-black uppercase text-center leading-tight">
+                      <div className="h-full w-full rounded-full border border-amber-600 flex items-center justify-center text-[5.5px] font-black uppercase text-center leading-tight">
                         SEAL OF<br/>AUTHENTICITY
                       </div>
                     </div>
@@ -443,6 +470,7 @@ const VerifyCertificate = () => {
                 Copy Verification URL
               </Button>
             </div>
+            </>}
           </div>
         )}
       </main>

@@ -99,7 +99,7 @@ export function CertificatesSection() {
       }
       load();
     } catch (e: any) {
-      toast.error(e.message || "Failed to create certificate");
+      toast.error(e.message || "Failed to save certificate");
     } finally {
       setSaving(false);
     }
@@ -315,14 +315,14 @@ export function CertificatesSection() {
                         <Button size="sm" variant="ghost" title="Edit" onClick={() => startEdit(c)}>
                           <Pencil className="h-4 w-4" />
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => toggleStatus(c)}>
+                        <Button size="sm" variant="ghost" title={c.status === "active" ? "Revoke" : "Reactivate"} onClick={() => toggleStatus(c)}>
                           {c.status === "active" ? (
                             <Ban className="h-4 w-4" />
                           ) : (
                             <CheckCircle className="h-4 w-4" />
                           )}
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => remove(c)}>
+                        <Button size="sm" variant="ghost" title="Delete" onClick={() => remove(c)}>
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </TableCell>
