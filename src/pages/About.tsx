@@ -1,56 +1,36 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { 
-  Shield, 
-  Target, 
-  Users, 
-  Award, 
-  CheckCircle2, 
-  Star, 
-  ArrowRight, 
-  TrendingUp, 
-  Zap, 
-  Globe, 
+import {
+  Shield,
+  Target,
+  Users,
+  Award,
+  CheckCircle2,
+  Star,
+  ArrowRight,
+  TrendingUp,
+  Zap,
   BarChart3,
-  Sparkles,
   Layers,
   ArrowUpRight,
-  Flame,
   Check,
-  Building2,
-  Workflow,
   Compass,
-  Lightbulb
 } from "lucide-react";
 
 const About = () => {
   const currentYear = new Date().getFullYear();
   const yearsExperience = `${Math.max(10, currentYear - 2016)}+`;
 
-  const [aboutData, setAboutData] = useState({
-    heroTitle: "Accelerating E-commerce Brands Through Profit-Driven Growth",
-    heroSubtitle: "900+ Global Sellers & Brands Scaled",
-    heroDescription: `AMZ AD SCOUT is a premier marketplace growth agency. With ${yearsExperience} years of specialized expertise across Amazon, Walmart Connect, Meta, and Shopify, we engineer profitable ad strategies, optimize product catalogs, and deliver predictable revenue expansion.`,
-    missionText: "To empower modern brands to dominate digital marketplaces by transforming ad spend from a cost center into a high-yield profit engine, backed by rigorous SKU-level analytics and automated precision.",
-    visionText: "To be the world's most trusted e-commerce acceleration partner—redefining how brands scale globally across multiple channels with transparency, accountability, and unmatched execution."
-  });
-
-  useEffect(() => {
-    const savedAbout = localStorage.getItem("about_data");
-    if (savedAbout) {
-      try {
-        setAboutData((prev) => ({ ...prev, ...JSON.parse(savedAbout) }));
-      } catch (err) {
-        console.warn("Failed to parse about_data", err);
-      }
-    }
-  }, []);
+  const aboutData = {
+    heroTitle: "We help brands sell more on marketplaces, and keep more of it",
+    heroSubtitle: "900+ Global Sellers & Brands",
+    heroDescription: `AMZ AD SCOUT runs advertising, listings, catalogs and stores for e-commerce brands. We have spent ${yearsExperience} years working on Amazon, and today we also cover Walmart Connect, Meta, Google and Shopify.`,
+    missionText: "To make advertising pay for itself. We want every brand we work with to know what it spends, what it earns on each product, and what we plan to do next.",
+    visionText: "To be the team brands call first when they want to sell on a new channel or in a new country, because the last launch went well.",
+  };
 
   const stats = [
     { value: "900+", label: "Brands & Sellers Scaled", change: "Across 14 Marketplaces", icon: Users },
@@ -62,28 +42,24 @@ const About = () => {
   const pillars = [
     {
       icon: Shield,
-      title: "Radical Transparency & P&L Focus",
-      description: "No vanity metrics. We evaluate performance down to SKU-level profit, true TACoS, and net margins, delivering unvarnished reporting you can trust.",
-      tag: "Accountability"
+      title: "You see what we see",
+      description: "Reports cover profit per SKU, TACoS and net margin. When a month goes badly, the report says so and says why.",
     },
     {
       icon: Target,
-      title: "Full-Funnel Advertising Engineering",
-      description: "From Sponsored Products keyword harvesting to Sponsored Brands video and Amazon DSP retargeting, we capture shoppers at every stage of their buying journey.",
-      tag: "Performance"
+      title: "Ads for every stage of the sale",
+      description: "Sponsored Products bring in ready buyers, video introduces the brand, and Amazon DSP brings back shoppers who left without buying.",
     },
     {
       icon: Layers,
-      title: "360° Marketplace Management",
-      description: "High-converting listing copy, A+ Content architecture, catalog health monitoring, and brand protection working in unison with paid media.",
-      tag: "Execution"
+      title: "Ads and listings improve together",
+      description: "A better listing makes every click worth more. The people working on your copy, A+ Content and catalog talk to the people running your ads.",
     },
     {
       icon: Zap,
-      title: "Automation & Dayparting Precision",
-      description: "Rule-based bid automation, competitor conquesting, and hour-by-hour budget pacing to eliminate wasted ad spend during low-conversion windows.",
-      tag: "Efficiency"
-    }
+      title: "Rules do the routine work",
+      description: "Automated rules adjust bids and spread the budget across the day, so it isn't used up during hours when few people buy.",
+    },
   ];
 
   const milestones = [
@@ -112,40 +88,40 @@ const About = () => {
   const processSteps = [
     {
       step: "01",
-      title: "Deep-Dive Account Audit",
-      desc: "We analyze search term leakage, keyword gaps, catalog health, and SKU margins to pinpoint instant revenue opportunities."
+      title: "Look at the account",
+      desc: "We go through search terms, keywords, listings and SKU margins to find wasted spend and missed sales."
     },
     {
       step: "02",
-      title: "Strategic 12-Month Blueprint",
-      desc: "We map out target TACoS, budget allocation by portfolio, seasonal pushes, and inventory velocity expectations."
+      title: "Agree on the plan",
+      desc: "Together we set a target TACoS, a budget for each product group, and dates for seasonal pushes and stock."
     },
     {
       step: "03",
-      title: "Granular Campaign Architecture",
-      desc: "Isolating high-intent exact match keywords, harvesting converting broad search terms, and negating bleeders daily."
+      title: "Rebuild the campaigns",
+      desc: "Search terms that sell get their own campaigns. Search terms that only cost money are blocked."
     },
     {
       step: "04",
-      title: "Continuous Scale & Optimization",
-      desc: "Weekly cadence reviews, placement multiplier adjustments, dayparting scheduling, and proactive expansion to new channels."
+      title: "Review every week",
+      desc: "We adjust bids, placements and ad schedules, then add new channels when the numbers support it."
     }
   ];
 
   const marketplaceExpertise = [
-    { name: "Amazon US & Global", detail: "Sponsored Products, SBV, SD & DSP across 10+ regions" },
-    { name: "Walmart Connect", detail: "Early-mover advantage with Sponsored Products & search brand amplifiers" },
-    { name: "Meta & Social Ads", detail: "High-converting Reels, UGC campaigns, and catalog retargeting funnels" },
-    { name: "Shopify & Web Development", detail: "High-speed conversion-optimized custom storefronts and multi-channel sync" },
-    { name: "Listing & A+ Content", detail: "Native keyword indexing, premium infographics, and brand store storytelling" },
-    { name: "Catalog & Account Health", detail: "Suppression fixes, variation restructuring, and policy protection" }
+    { name: "Amazon", detail: "Sponsored Products, Sponsored Brands Video, Sponsored Display and DSP across 10+ regions" },
+    { name: "Walmart Connect", detail: "Sponsored Products and search ads for brands selling on Walmart" },
+    { name: "Meta ads", detail: "Reels, creator videos and catalog ads that bring shoppers back" },
+    { name: "Shopify and websites", detail: "Fast custom stores that stay in sync with your marketplaces" },
+    { name: "Listings and A+ Content", detail: "Keywords, infographics and brand stores that explain the product" },
+    { name: "Catalog and account health", detail: "Suppressed listings, variation problems and policy issues" }
   ];
 
   return (
     <>
       <SEOHead 
         title="About Us: How We Grow E-commerce Brands | AMZ AD SCOUT"
-        description="Meet AMZ AD SCOUT, the performance marketplace growth agency engineering profit-driven Amazon, Walmart, Meta, and Shopify solutions for 900+ brands."
+        description="Meet AMZ AD SCOUT, the team behind Amazon, Walmart, Meta and Shopify growth for 900+ brands. See how we work, what we cover and where we started."
         keywords="about amz ad scout, e-commerce advertising specialists, amazon ppc agency, walmart marketplace management, shopify growth agency, marketplace advertising experts"
         canonical={typeof window !== "undefined" ? window.location.href : ""}
       />
@@ -196,7 +172,7 @@ const About = () => {
                 className="border-white/20 bg-white/5 hover:bg-white/10 text-white font-semibold px-8 py-6 rounded-xl text-base"
               >
                 <Link to="/case-studies">
-                  Explore 160+ Case Studies
+                  View Case Studies
                   <ArrowUpRight className="ml-2 w-4 h-4 text-slate-400" />
                 </Link>
               </Button>
@@ -238,10 +214,6 @@ const About = () => {
                 <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
                   {aboutData.missionText}
                 </p>
-                <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-blue-700">
-                  <span>Results-first execution</span>
-                  <CheckCircle2 className="w-4 h-4" />
-                </div>
               </div>
 
               <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-indigo-50/80 via-slate-50 to-white border border-indigo-100 shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
@@ -252,10 +224,6 @@ const About = () => {
                 <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
                   {aboutData.visionText}
                 </p>
-                <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-indigo-700">
-                  <span>Global marketplace domination</span>
-                  <CheckCircle2 className="w-4 h-4" />
-                </div>
               </div>
 
             </div>
@@ -266,14 +234,11 @@ const About = () => {
         <section className="py-20 md:py-28 bg-slate-50">
           <div className="max-w-6xl mx-auto px-6">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <Badge variant="outline" className="mb-4 bg-white text-blue-700 border-blue-200">
-                Our Operating Principles
-              </Badge>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
-                The Four Pillars of How We Operate
+                How we like to work
               </h2>
               <p className="text-slate-600 text-base sm:text-lg">
-                We believe true agency partners stand or fall on measurable performance, clean communication, and deep technical mastery.
+                Four habits that shape every account we manage.
               </p>
             </div>
 
@@ -290,9 +255,6 @@ const About = () => {
                         <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
                           <Icon className="w-6 h-6" />
                         </div>
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-100 px-3 py-1 rounded-full">
-                          {pillar.tag}
-                        </span>
                       </div>
                       <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-blue-600 transition-colors">
                         {pillar.title}
@@ -312,14 +274,11 @@ const About = () => {
         <section className="py-20 md:py-28 bg-slate-900 text-white">
           <div className="max-w-6xl mx-auto px-6">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <Badge className="mb-4 bg-blue-500/20 text-blue-300 border-blue-400/30">
-                Engineered for Scale
-              </Badge>
               <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4 text-white">
-                Our 4-Phase Growth Framework
+                What happens when you join us
               </h2>
               <p className="text-slate-400 text-base sm:text-lg">
-                A tested, repeatable methodology that turns chaotic PPC accounts into profitable, scalable market leaders.
+                The four steps we follow with a new account.
               </p>
             </div>
 
@@ -350,14 +309,11 @@ const About = () => {
         <section className="py-20 md:py-28 bg-white border-b border-slate-200">
           <div className="max-w-6xl mx-auto px-6">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <Badge variant="outline" className="mb-4 bg-blue-50 text-blue-700 border-blue-200">
-                Milestones
-              </Badge>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
-                Our Growth Timeline
+                How we got here
               </h2>
               <p className="text-slate-600 text-base sm:text-lg">
-                Built from the ground up by e-commerce operators who know marketplace algorithms inside out.
+                We started with Amazon PPC in 2016, then added Walmart, Meta and Shopify.
               </p>
             </div>
 
@@ -388,14 +344,11 @@ const About = () => {
         <section className="py-20 md:py-28 bg-slate-50">
           <div className="max-w-6xl mx-auto px-6">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <Badge variant="outline" className="mb-4 bg-white text-blue-700 border-blue-200">
-                Comprehensive Capabilities
-              </Badge>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
-                Everything Your Brand Needs Under One Roof
+                What we can take off your plate
               </h2>
               <p className="text-slate-600 text-base sm:text-lg">
-                No disjointed agencies. We align listing SEO, creative assets, paid ads, and technical integrations.
+                Use us for one of these or for all of them.
               </p>
             </div>
 
@@ -428,17 +381,12 @@ const About = () => {
         <section className="py-20 md:py-24 bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 text-white relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="relative max-w-4xl mx-auto px-6 text-center">
-            <Badge className="mb-6 bg-white/10 text-blue-200 border-white/20">
-              <Sparkles className="w-3.5 h-3.5 mr-1 text-amber-300" />
-              Take The Next Step
-            </Badge>
-
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-6 tracking-tight">
-              Ready to Accelerate Your E-commerce Growth?
+              Want a second opinion on your account?
             </h2>
 
             <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto mb-10 leading-relaxed">
-              Book a 30-minute discovery call with our marketplace directors. We will dissect your current accounts and show you exactly where wasted spend is hiding.
+              Book a 30-minute call. We will go through your account with you and point out where money is being wasted.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -459,7 +407,7 @@ const About = () => {
                 className="border-white/20 bg-white/5 hover:bg-white/10 text-white font-semibold px-8 py-6 rounded-xl text-base w-full sm:w-auto"
               >
                 <Link to="/case-studies">
-                  Browse 160+ Case Studies
+                  View Case Studies
                 </Link>
               </Button>
             </div>
