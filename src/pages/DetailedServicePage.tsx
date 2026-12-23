@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowRight, CheckCircle, TrendingUp, Award, Users, Target, FileText, Shield, Sparkles } from 'lucide-react';
 import { useServiceData } from '@/hooks/useServiceData';
 import { getCaseStudiesBySlug, FormattedCaseStudy } from '@/data/bulkCaseStudiesAdapter';
+import { useCaseStudies } from "@/hooks/useCaseStudies";
 import CaseStudyPopup from '@/components/CaseStudyPopup';
 
 const serviceConfigs: Record<string, {
@@ -276,9 +277,10 @@ const DetailedServicePage = () => {
   const [isPopupOpen, setIsPopupOpen] = React.useState(false);
 
   // Load bulk case studies uploaded for this service
+  const allStudies = useCaseStudies();
   const caseStudies = React.useMemo(() => {
-    return getCaseStudiesBySlug(serviceType || '');
-  }, [serviceType]);
+    return getCaseStudiesBySlug(serviceType || '', allStudies);
+  }, [serviceType, allStudies]);
 
   const handleCaseStudyClick = (study: FormattedCaseStudy) => {
     setSelectedCaseStudy({

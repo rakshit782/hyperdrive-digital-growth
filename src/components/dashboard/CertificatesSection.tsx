@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Loader2, Plus, Pencil, X, RefreshCw, Trash2, Ban, CheckCircle, ExternalLink, Eye } from "lucide-react";
 import { toast } from "sonner";
+import { ErrorState } from "@/components/dashboard/crm/shared";
 import { certificateService, Certificate } from "@/services/certificateService";
 
 const emptyForm = {
@@ -29,6 +30,7 @@ const emptyForm = {
 export function CertificatesSection() {
   const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ ...emptyForm });
   const [bulkText, setBulkText] = useState("");
@@ -69,8 +71,9 @@ export function CertificatesSection() {
     try {
       const data = await certificateService.list();
       setCertificates(data.certificates || []);
+      setLoadError("");
     } catch (e: any) {
-      toast.error(e.message || "Failed to load certificates");
+      setLoadError(e.message || "Failed to load certificates");
     } finally {
       setLoading(false);
     }
@@ -269,6 +272,8 @@ export function CertificatesSection() {
         <CardContent>
           {loading ? (
             <p className="text-muted-foreground">Loading...</p>
+          ) : loadError ? (
+            <ErrorState message={loadError} onRetry={load} />
           ) : certificates.length === 0 ? (
             <p className="text-muted-foreground">No certificates issued yet.</p>
           ) : (

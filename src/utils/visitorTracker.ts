@@ -53,7 +53,6 @@ export function classifyVisitorEnvironment(log: Partial<VisitorLog>): VisitorLog
   const isBackend =
     url.includes('/functions/v1') ||
     url.includes('/api/') ||
-    url.includes('supabase.co') ||
     ref.includes('backend') ||
     ref.includes('api') ||
     ref.includes('postman') ||
@@ -138,38 +137,34 @@ export async function trackBackendApiCall(endpoint: string, metadata?: Record<st
 }
 
 /**
- * Fetch and categorize all visitor logs into Frontend, Backend, and Localhost
+ * Fetch and categorize all visitor logs into Frontend, Backend, and Localhost.
+ * Throws when they can't be loaded, so the dashboard can say so instead of showing an empty list.
  */
 export async function getVisitorLogs(limit: number = 200): Promise<VisitorLog[]> {
-  try {
-    const { logs: rows } = await adminCall<{ logs: any[] }>('visitor_logs.list', { limit });
+  const { logs: rows } = await adminCall<{ logs: any[] }>('visitor_logs.list', { limit });
 
-    const neonLogs: VisitorLog[] = (rows || []).map((raw: any) => {
-      const env = classifyVisitorEnvironment(raw);
-      const isLocal = env === 'localhost';
-      const isBackend = env === 'backend' || raw.page_url?.includes('/api/') || raw.referrer?.includes('Backend');
-      return {
-        ...raw,
-        environment: env,
-        is_local: isLocal,
-        source_type: isBackend ? 'backend' : 'frontend',
-      };
-    });
+  const neonLogs: VisitorLog[] = (rows || []).map((raw: any) => {
+    const env = classifyVisitorEnvironment(raw);
+    const isLocal = env === 'localhost';
+    const isBackend = env === 'backend' || raw.page_url?.includes('/api/') || raw.referrer?.includes('Backend');
+    return {
+      ...raw,
+      environment: env,
+      is_local: isLocal,
+      source_type: isBackend ? 'backend' : 'frontend',
+    };
+  });
 
-    // Merge with any offline local logs recorded in session
-    const localStored = getStoredLocalVisitorLogs();
-    const all = [...neonLogs];
-    localStored.forEach((local) => {
-      if (!all.some((l) => l.page_url === local.page_url && Math.abs(new Date(l.created_at).getTime() - new Date(local.created_at).getTime()) < 3000)) {
-        all.unshift(local);
-      }
-    });
+  // Merge with any offline local logs recorded in session
+  const localStored = getStoredLocalVisitorLogs();
+  const all = [...neonLogs];
+  localStored.forEach((local) => {
+    if (!all.some((l) => l.page_url === local.page_url && Math.abs(new Date(l.created_at).getTime() - new Date(local.created_at).getTime()) < 3000)) {
+      all.unshift(local);
+    }
+  });
 
-    return all.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-  } catch (error) {
-    console.warn('Error fetching visitor logs from Neon; using local fallback:', error);
-    return getStoredLocalVisitorLogs();
-  }
+  return all.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 }
 
 const LOCAL_STORAGE_KEY = 'amz_visitor_local_logs';

@@ -1,7 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Mail, Trash2, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 
 interface Newsletter {
   id: string;
@@ -21,7 +20,6 @@ export function NewsletterSection({ newsletters, onDelete, onRefresh }: Newslett
   const handleDelete = (id: string) => {
     if (confirm("Are you sure you want to remove this subscriber?")) {
       onDelete(id);
-      toast.success("Subscriber removed successfully");
     }
   };
 

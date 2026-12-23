@@ -1,5 +1,4 @@
-// Dashboard sign-up / sign-in / token check / refresh. Port of the former Supabase functions
-// neon-auth-*: same password hashing, same HS256 tokens (JWT_SECRET) and the same response shapes.
+// Dashboard sign-up / sign-in / token check / refresh. HS256 tokens signed with JWT_SECRET.
 import { createHmac } from "node:crypto";
 import { verifyJwt, type Db } from "./db.js";
 import { allow, clearLimit } from "./rate-limit.js";
@@ -74,18 +73,20 @@ export async function authAction(db: Db, action: string, body: Record<string, an
   if (action === "refresh") {
     const rt = String(body.refreshToken ?? "");
     if (!rt) return { status: 400, body: { error: "Refresh token is required" } };
+    let p: Record<string, any>;
     try {
-      const p = await verifyJwt(rt, secret);
-      if (p.type !== "refresh") return { status: 401, body: { error: "Invalid refresh token" } };
-      // A deleted user's refresh token must stop working.
-      if (!(await db.q("SELECT 1 FROM users WHERE id = $1", [String(p.sub ?? "")])).length) {
-        return { status: 401, body: { error: "Invalid or expired refresh token" } };
-      }
-      const iat = Math.floor(Date.now() / 1000);
-      return { status: 200, body: { success: true, accessToken: signJwt({ sub: p.sub, email: p.email, exp: iat + ACCESS_TTL, iat }, secret) } };
+      p = await verifyJwt(rt, secret);
     } catch {
       return { status: 401, body: { error: "Invalid or expired refresh token" } };
     }
+    // Outside the try: a database problem must answer 500, because 401 signs the user out.
+    if (p.type !== "refresh") return { status: 401, body: { error: "Invalid refresh token" } };
+    // A deleted user's refresh token must stop working.
+    if (!(await db.q("SELECT 1 FROM users WHERE id = $1", [String(p.sub ?? "")])).length) {
+      return { status: 401, body: { error: "Invalid or expired refresh token" } };
+    }
+    const iat = Math.floor(Date.now() / 1000);
+    return { status: 200, body: { success: true, accessToken: signJwt({ sub: p.sub, email: p.email, exp: iat + ACCESS_TTL, iat }, secret) } };
   }
 
   return { status: 400, body: { error: "Unknown action." } };

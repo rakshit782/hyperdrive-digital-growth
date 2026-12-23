@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { authService, User, AuthSession } from '@/services/authService';
+import { authService, SIGNED_OUT_EVENT, User, AuthSession } from '@/services/authService';
 import { toast } from 'sonner';
 
 interface AuthContextType {
@@ -20,6 +20,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     checkAuth();
+    const onSignedOut = () => { setUser(null); setSession(null); };
+    window.addEventListener(SIGNED_OUT_EVENT, onSignedOut);
+    return () => window.removeEventListener(SIGNED_OUT_EVENT, onSignedOut);
   }, []);
 
   const checkAuth = async () => {
@@ -32,9 +35,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(data);
         setSession(authService.getSession());
       } else {
-        // Expected when the access token has expired — not an app error.
-        console.warn('Session verification skipped:', error);
-        authService.logout();
+        console.warn('Session not verified:', error);
+        // authService ends the session itself when it is really over. If it is still there, the server
+        // couldn't be reached: stay signed in. The server checks the token again on every request.
+        const kept = authService.getSession();
+        if (kept) {
+          setUser(kept.user);
+          setSession(kept);
+        }
       }
     }
     
@@ -72,7 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (data) {
       setUser(data);
       setSession(authService.getSession());
-    } else if (error) {
+    } else if (error && !authService.getSession()) {
       logout();
     }
   };

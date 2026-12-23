@@ -20,12 +20,14 @@ import {
   Zap
 } from 'lucide-react';
 import { getCaseStudiesByService, FormattedCaseStudy } from '@/data/bulkCaseStudiesAdapter';
+import { useCaseStudies } from "@/hooks/useCaseStudies";
 import CaseStudyPopup from '@/components/CaseStudyPopup';
 
 const ProductCatalogingPage = () => {
   const [selectedCaseStudy, setSelectedCaseStudy] = React.useState<any>(null);
   const [isPopupOpen, setIsPopupOpen] = React.useState(false);
-  const caseStudies = React.useMemo(() => getCaseStudiesByService('Catalog Management'), []);
+  const allStudies = useCaseStudies();
+  const caseStudies = React.useMemo(() => getCaseStudiesByService('Catalog Management', allStudies), [allStudies]);
 
   const handleCaseStudyClick = (study: FormattedCaseStudy) => {
     setSelectedCaseStudy({

@@ -22,13 +22,15 @@ import {
   Sparkles
 } from "lucide-react";
 import { getCaseStudiesByService, FormattedCaseStudy } from "@/data/bulkCaseStudiesAdapter";
+import { useCaseStudies } from "@/hooks/useCaseStudies";
 import CaseStudyPopup from "@/components/CaseStudyPopup";
 
 const WebsiteDevelopment = () => {
   const [activeFeature, setActiveFeature] = useState(0);
   const [selectedCaseStudy, setSelectedCaseStudy] = useState<any>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const caseStudies = React.useMemo(() => getCaseStudiesByService('Shopify & Web Development'), []);
+  const allStudies = useCaseStudies();
+  const caseStudies = React.useMemo(() => getCaseStudiesByService('Shopify & Web Development', allStudies), [allStudies]);
 
   const handleCaseStudyClick = (study: FormattedCaseStudy) => {
     setSelectedCaseStudy({
@@ -105,7 +107,7 @@ const WebsiteDevelopment = () => {
     { name: 'Tailwind CSS', tag: 'Styling', description: 'Modern, ultra-performant utility-first responsive UI' },
     { name: 'Shopify Liquid', tag: 'eCommerce', description: 'Bespoke Shopify store custom development' },
     { name: 'Node & Edge APIs', tag: 'Backend', description: 'Serverless microservices and webhooks' },
-    { name: 'PostgreSQL & Supabase', tag: 'Database', description: 'Scalable cloud data infrastructure' }
+    { name: 'PostgreSQL', tag: 'Database', description: 'Scalable cloud data infrastructure' }
   ];
 
   const showcasePoints = [

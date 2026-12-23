@@ -3,6 +3,7 @@
 import { HttpError, safeJson, type Db } from "./db.js";
 import { getSettings } from "./settings-core.js";
 import { verifyCertificate } from "./certificates-core.js";
+import { getContent } from "./content-core.js";
 import { allow } from "./rate-limit.js";
 
 const clip = (v: unknown, n: number) => (v == null || v === "" ? null : String(v).slice(0, n));
@@ -29,6 +30,9 @@ export async function handlePublic(db: Db, action: string, body: Record<string, 
            Boolean(body.honeypot_triggered), body.csrf_valid !== false,
            body.submission_data ? safeJson(body.submission_data, 5000) : null]);
         return { status: 200, body: { success: true } };
+
+      case "content.get":
+        return { status: 200, body: await getContent(db, body.key) };
 
       case "certificate.verify":
         return { status: 200, body: await verifyCertificate(db, body.certificate_id) };

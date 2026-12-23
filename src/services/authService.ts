@@ -1,5 +1,9 @@
 // Dashboard auth runs as Vercel functions (api/auth/[action].ts) against Neon.
 const AUTH_URL = "/api/auth";
+const SESSION_EXPIRED = 'Your session has expired. Sign in again.';
+const CONNECTION_PROBLEM = "Couldn't reach the server. Check your connection and try again.";
+/** Sent when the session ends, so the dashboard can go back to the sign-in page. */
+export const SIGNED_OUT_EVENT = 'amz-signed-out';
 
 export interface User {
   id: string;
@@ -114,7 +118,7 @@ class AuthService {
     // Refresh proactively so an expired token never reaches the server.
     const token = await this.getValidAccessToken();
     if (!token) {
-      return { data: null, error: 'Session expired. Please sign in again.' };
+      return { data: null, error: this.tokenError() };
     }
 
     try {
@@ -129,9 +133,10 @@ class AuthService {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        if (response.status === 401) {
+        // 404: the account was deleted
+        if (response.status === 401 || response.status === 404) {
           this.logout();
-          return { data: null, error: 'Session expired. Please sign in again.' };
+          return { data: null, error: SESSION_EXPIRED };
         }
         throw new Error(data.error || 'Token verification failed');
       }
@@ -148,46 +153,51 @@ class AuthService {
     }
   }
 
-  async refreshToken() {
-    if (!this.session?.refreshToken) {
-      return { data: null, error: 'No refresh token' };
-    }
+  private refreshing: Promise<{ data: string | null; error: string | null }> | null = null;
 
-    // The refresh token itself has expired — end the session without calling the server.
-    if (this.isTokenExpired(this.session.refreshToken)) {
+  /** Get a new access token. Requests that need one at the same time share a single refresh.
+   *  Signs out only when the server rejects the refresh token, not on a network or server problem. */
+  refreshToken(): Promise<{ data: string | null; error: string | null }> {
+    this.refreshing ??= this.doRefresh().finally(() => { this.refreshing = null; });
+    return this.refreshing;
+  }
+
+  private async doRefresh(): Promise<{ data: string | null; error: string | null }> {
+    const refreshToken = this.session?.refreshToken;
+    if (!refreshToken || this.isTokenExpired(refreshToken)) {
       this.logout();
-      return { data: null, error: 'Session expired. Please sign in again.' };
+      return { data: null, error: SESSION_EXPIRED };
     }
-
     try {
       const response = await fetch(`${AUTH_URL}/refresh`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ refreshToken: this.session.refreshToken }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
       });
-
+      if (response.status === 401) {
+        this.logout();
+        return { data: null, error: SESSION_EXPIRED };
+      }
       const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Token refresh failed');
-      }
-
-      if (this.session) {
-        this.session.accessToken = data.accessToken;
-        this.saveSession(this.session);
-      }
-
+      if (!response.ok || !data.accessToken) return { data: null, error: CONNECTION_PROBLEM };
+      // Signed out while the request was running
+      if (!this.session) return { data: null, error: SESSION_EXPIRED };
+      this.saveSession({ ...this.session, accessToken: data.accessToken });
       return { data: data.accessToken, error: null };
-    } catch (error: any) {
-      this.logout();
-      return { data: null, error: error.message };
+    } catch {
+      return { data: null, error: CONNECTION_PROBLEM };
     }
   }
 
+  /** Why there is no usable access token right now: signed out, or just a connection problem. */
+  tokenError(): string {
+    return this.session ? CONNECTION_PROBLEM : SESSION_EXPIRED;
+  }
+
   logout() {
+    const wasSignedIn = !!this.session;
     this.saveSession(null);
+    if (wasSignedIn && typeof window !== 'undefined') window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
   }
 
   getSession(): AuthSession | null {

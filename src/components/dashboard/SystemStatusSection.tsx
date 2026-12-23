@@ -29,7 +29,7 @@ export function SystemStatusSection() {
     status: "checking",
     latencyMs: null,
     lastChecked: null,
-    endpoint: "ep-nameless-waterfall-ahjjfj7x-pooler.c-3.us-east-1.aws.neon.tech",
+    endpoint: "—",
     description: "Primary transactional SQL datastore hosting leads, contacts, settings, and visitor security logs.",
     meta: {},
   });
@@ -70,15 +70,15 @@ export function SystemStatusSection() {
           status: "operational",
           latencyMs: latency,
           lastChecked: new Date(),
-          endpoint: "ep-nameless-waterfall-ahjjfj7x-pooler.c-3.us-east-1.aws.neon.tech",
+          endpoint: ping.host || "—",
           description: "Direct SQL connection active. All public tables queryable with low latency.",
           meta: {
-            database: ping.db || "website",
+            database: ping.db,
             engine: ping.version?.split(" ")[0] + " " + ping.version?.split(" ")[1],
             serverTimestamp: ping.serverTime,
-            publicTables: ping.tablesCount || 14,
+            publicTables: ping.tablesCount,
             sslMode: "require",
-            connectionPool: "AWS us-east-1 Pooler",
+            region: ping.host?.match(/\.([a-z]+-[a-z]+-\d+)\.aws\./)?.[1],
           },
         });
       } else {
@@ -88,7 +88,7 @@ export function SystemStatusSection() {
           status: "outage",
           latencyMs: latency,
           lastChecked: new Date(),
-          endpoint: "ep-nameless-waterfall-ahjjfj7x-pooler.c-3.us-east-1.aws.neon.tech",
+          endpoint: "—",
           description: "Failed to establish SQL connection with Neon pooler.",
           meta: {},
           errorMessage: ping.error,
@@ -101,7 +101,7 @@ export function SystemStatusSection() {
         status: "outage",
         latencyMs: Math.round(performance.now() - t0),
         lastChecked: new Date(),
-        endpoint: "ep-nameless-waterfall-ahjjfj7x-pooler.c-3.us-east-1.aws.neon.tech",
+        endpoint: "—",
         description: "Error reaching Neon endpoint.",
         meta: {},
         errorMessage: err?.message || "Unknown error",
@@ -386,19 +386,23 @@ export function SystemStatusSection() {
 
               {/* Technical Details */}
               <div className="space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-4 py-1 border-b border-border/40">
+                  <span className="text-muted-foreground shrink-0">Host</span>
+                  <span className="font-mono text-foreground truncate" title={neonHealth.endpoint}>{neonHealth.endpoint}</span>
+                </div>
                 <div className="flex items-center justify-between py-1 border-b border-border/40">
                   <span className="text-muted-foreground">Target Database</span>
                   <span className="font-mono font-semibold text-foreground">
-                    {neonHealth.meta.database || "website"}
+                    {neonHealth.meta.database || "—"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1 border-b border-border/40">
                   <span className="text-muted-foreground">Schema Access</span>
-                  <span className="font-medium text-foreground">public / amz_app</span>
+                  <span className="font-medium text-foreground">public / amz_app / amz_crm</span>
                 </div>
                 <div className="flex items-center justify-between py-1 border-b border-border/40">
-                  <span className="text-muted-foreground">Pooler Region</span>
-                  <span className="font-mono text-muted-foreground">AWS us-east-1</span>
+                  <span className="text-muted-foreground">Region</span>
+                  <span className="font-mono text-muted-foreground">{neonHealth.meta.region ? `AWS ${neonHealth.meta.region}` : "—"}</span>
                 </div>
                 <div className="flex items-center justify-between py-1">
                   <span className="text-muted-foreground">SSL Encryption</span>

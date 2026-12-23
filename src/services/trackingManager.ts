@@ -87,34 +87,29 @@ export const DEFAULT_TRACKERS: TrackerSetting[] = [
   },
 ];
 
-const STORAGE_KEY = 'amz_tracker_settings';
+/** Keep in step with TRACKER_IDS in api/_lib/content-core.ts. */
+export const TRACKER_ID_PATTERNS: Record<string, RegExp> = {
+  'ga4': /^G-[A-Z0-9]{4,20}$/,
+  'meta-pixel': /^\d{10,20}$/,
+  'hotjar': /^\d{4,10}$/,
+  'clarity': /^[a-z0-9]{6,20}$/,
+  'gtm': /^GTM-[A-Z0-9]{4,12}$/,
+  'google-ads': /^AW-\d{6,15}$/,
+  'tiktok': /^[A-Z0-9]{10,30}$/,
+  'linkedin': /^\d{4,12}$/,
+};
 
-export const trackingManager = {
-  getTrackers(): TrackerSetting[] {
-    if (typeof window === 'undefined') return DEFAULT_TRACKERS;
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (!stored) {
-        return DEFAULT_TRACKERS;
-      }
-      const parsed: TrackerSetting[] = JSON.parse(stored);
-      // Merge with defaults in case new trackers were added
-      return DEFAULT_TRACKERS.map((def) => {
-        const found = parsed.find((p) => p.id === def.id);
-        return found ? { ...def, ...found } : def;
-      });
-    } catch {
-      return DEFAULT_TRACKERS;
-    }
-  },
+export type SavedTracker = Pick<TrackerSetting, 'id' | 'enabled' | 'trackingId'>;
 
-  saveTrackers(trackers: TrackerSetting[]) {
-    if (typeof window === 'undefined') return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(trackers));
-    window.dispatchEvent(new CustomEvent('amz_trackers_updated', { detail: trackers }));
-  },
+/** Published settings on top of the defaults. */
+export const mergeTrackers = (saved: SavedTracker[] | null | undefined): TrackerSetting[] =>
+  DEFAULT_TRACKERS.map((def) => {
+    const s = Array.isArray(saved) ? saved.find((t) => t?.id === def.id) : undefined;
+    return s ? { ...def, enabled: s.enabled === true, trackingId: String(s.trackingId ?? '') } : def;
+  });
 
-  getTracker(id: string): TrackerSetting | undefined {
-    return this.getTrackers().find((t) => t.id === id);
-  },
+/** The ID to load, or '' when the tracker is off or its ID isn't valid (IDs go into script URLs). */
+export const activeId = (trackers: TrackerSetting[], id: string): string => {
+  const t = trackers.find((x) => x.id === id);
+  return t?.enabled && TRACKER_ID_PATTERNS[id]?.test(t.trackingId) ? t.trackingId : '';
 };

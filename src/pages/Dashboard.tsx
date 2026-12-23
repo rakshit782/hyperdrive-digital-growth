@@ -25,6 +25,11 @@ import { databaseService } from '@/services/databaseService';
 import { getVisitorLogs } from '@/utils/visitorTracker';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { ErrorState } from '@/components/dashboard/crm/shared';
+
+const SECTION_LABELS: Record<string, string> = {
+  leads: 'leads', newsletter: 'newsletter subscribers', security: 'security logs', 'visitor-logs': 'visitor logs',
+};
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -35,6 +40,8 @@ const Dashboard = () => {
   const [securityLogs, setSecurityLogs] = useState<any[]>([]);
   const [visitorLogs, setVisitorLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  /** Data that failed to load, by section, with the reason. */
+  const [loadErrors, setLoadErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!authLoading) {
@@ -56,37 +63,27 @@ const Dashboard = () => {
 
   const loadAllData = async (forceRefresh: boolean = false) => {
     setLoading(true);
-    try {
-      const [leadsData, newslettersData, logsData, visitorLogsData] = await Promise.all([
-        databaseService.getLeads(100, forceRefresh).catch(() => []),
-        databaseService.getNewsletters(100).catch(() => []),
-        databaseService.getSecurityLogs(100, forceRefresh).catch(() => []),
-        getVisitorLogs(100).catch(() => []),
-      ]);
-
-      const safeLeads = Array.isArray(leadsData) ? leadsData : [];
-      const safeNewsletters = Array.isArray(newslettersData) ? newslettersData : [];
-      const safeLogs = Array.isArray(logsData) ? logsData : [];
-      const safeVisitorLogs = Array.isArray(visitorLogsData) ? visitorLogsData : [];
-
-      setLeads(safeLeads.sort((a: any, b: any) => 
-        new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
-      ));
-      setNewsletters(safeNewsletters.sort((a: any, b: any) => 
-        new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
-      ));
-      setSecurityLogs(safeLogs.sort((a: any, b: any) => 
-        new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
-      ));
-      setVisitorLogs(safeVisitorLogs.sort((a: any, b: any) => 
-        new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
-      ));
-    } catch (error) {
-      console.warn('Error loading dashboard data:', error);
-      toast.error('Failed to load dashboard data');
-    } finally {
-      setLoading(false);
-    }
+    const newest = (rows: any[]) => [...rows].sort((a, b) =>
+      new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+    const errors: Record<string, string> = {};
+    const load = async (section: string, request: Promise<any[]>, show: (rows: any[]) => void) => {
+      try {
+        const rows = await request;
+        show(newest(Array.isArray(rows) ? rows : []));
+      } catch (error: any) {
+        // Keep whatever was loaded before
+        console.warn(`Dashboard ${section} not loaded:`, error);
+        errors[section] = error?.message || 'Something went wrong.';
+      }
+    };
+    await Promise.all([
+      load('leads', databaseService.getLeads(100, forceRefresh), setLeads),
+      load('newsletter', databaseService.getNewsletters(100), setNewsletters),
+      load('security', databaseService.getSecurityLogs(100, forceRefresh), setSecurityLogs),
+      load('visitor-logs', getVisitorLogs(100), setVisitorLogs),
+    ]);
+    setLoadErrors(errors);
+    setLoading(false);
   };
 
   const handleRefresh = () => loadAllData(true);
@@ -142,6 +139,12 @@ const Dashboard = () => {
           <p className="text-muted-foreground">Loading...</p>
         </div>
       );
+    }
+
+    // Nothing to show and the load failed: say so, rather than "no leads yet".
+    const shown: Record<string, any[]> = { leads, newsletter: newsletters, security: securityLogs, 'visitor-logs': visitorLogs };
+    if (loadErrors[activeSection] && !shown[activeSection]?.length) {
+      return <ErrorState message={loadErrors[activeSection]} onRetry={handleRefresh} />;
     }
 
     if (activeSection === 'leads') {
@@ -280,7 +283,17 @@ const Dashboard = () => {
           </header>
 
           <main className="flex-1 overflow-auto">
-            <div className="container mx-auto p-6">{renderSection()}</div>
+            <div className="container mx-auto p-6">
+              {!loading && Object.keys(loadErrors).length > 0 && (
+                <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                  <span>
+                    Couldn't load: {Object.keys(loadErrors).map((k) => SECTION_LABELS[k]).join(', ')}. Counts and lists may be missing or out of date.
+                  </span>
+                  <button type="button" onClick={handleRefresh} className="font-semibold underline">Try again</button>
+                </div>
+              )}
+              {renderSection()}
+            </div>
           </main>
         </div>
       </div>

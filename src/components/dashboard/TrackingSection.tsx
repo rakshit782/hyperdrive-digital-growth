@@ -19,12 +19,33 @@ import {
   ShieldCheck,
   Network
 } from 'lucide-react';
-import { trackingManager, TrackerSetting } from '@/services/trackingManager';
+import { DEFAULT_TRACKERS, mergeTrackers, SavedTracker, TrackerSetting } from '@/services/trackingManager';
+import { fetchSiteContent, saveSiteContent } from '@/services/siteContent';
+import { ErrorState, LoadingState } from '@/components/dashboard/crm/shared';
 import { parseSitemapXml, buildSitemapHierarchy, SitemapNode } from '@/utils/sitemapParser';
 import { SitemapFlowChart } from './SitemapFlowChart';
 
+// This page used to save here, which only ever changed the admin's own browser.
+const OLD_STORAGE_KEY = 'amz_tracker_settings';
+const same = (a: TrackerSetting[], b: TrackerSetting[]) =>
+  a.every((t, i) => t.enabled === b[i].enabled && t.trackingId === b[i].trackingId);
+function browserOnlyTrackers(): TrackerSetting[] | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(OLD_STORAGE_KEY) || 'null');
+    const merged = saved && mergeTrackers(saved);
+    return merged && !same(merged, DEFAULT_TRACKERS) ? merged : null;
+  } catch {
+    return null;
+  }
+}
+
 export function TrackingSection() {
-  const [trackers, setTrackers] = useState<TrackerSetting[]>(() => trackingManager.getTrackers());
+  const [trackers, setTrackers] = useState<TrackerSetting[]>(DEFAULT_TRACKERS);
+  const [live, setLive] = useState<TrackerSetting[]>(DEFAULT_TRACKERS);
+  const [trackersLoading, setTrackersLoading] = useState(true);
+  const [trackersError, setTrackersError] = useState('');
+  const [savingTrackers, setSavingTrackers] = useState(false);
+  const hasChanges = !same(trackers, live);
   const [sitemapXml, setSitemapXml] = useState<string>('');
   const [robotsTxt, setRobotsTxt] = useState<string>('');
   const [sitemapLoading, setSitemapLoading] = useState<boolean>(true);
@@ -59,25 +80,48 @@ export function TrackingSection() {
     }
   };
 
+  const loadTrackers = async () => {
+    setTrackersLoading(true);
+    setTrackersError('');
+    try {
+      const { value } = await fetchSiteContent<SavedTracker[]>('trackers', true);
+      const current = mergeTrackers(value);
+      setLive(current);
+      setTrackers(value ? current : browserOnlyTrackers() ?? current);
+    } catch (err: any) {
+      setTrackersError(err.message || "Couldn't load the tracking settings.");
+    } finally {
+      setTrackersLoading(false);
+    }
+  };
+
   useEffect(() => {
+    loadTrackers();
     loadSeoFiles();
   }, []);
 
   const handleToggle = (id: string, enabled: boolean) => {
-    const updated = trackers.map((t) => (t.id === id ? { ...t, enabled } : t));
-    setTrackers(updated);
-    trackingManager.saveTrackers(updated);
-    toast.success(`${enabled ? 'Enabled' : 'Disabled'} tracker`);
+    setTrackers(trackers.map((t) => (t.id === id ? { ...t, enabled } : t)));
   };
 
   const handleIdChange = (id: string, trackingId: string) => {
-    const updated = trackers.map((t) => (t.id === id ? { ...t, trackingId } : t));
-    setTrackers(updated);
+    setTrackers(trackers.map((t) => (t.id === id ? { ...t, trackingId } : t)));
   };
 
-  const handleSaveTrackers = () => {
-    trackingManager.saveTrackers(trackers);
-    toast.success('All tracker IDs and configurations saved successfully!');
+  const handleSaveTrackers = async () => {
+    setSavingTrackers(true);
+    try {
+      const { value } = await saveSiteContent('trackers', trackers.map(({ id, name, enabled, trackingId }) => ({ id, name, enabled, trackingId })));
+      const saved = mergeTrackers(value);
+      setLive(saved);
+      setTrackers(saved);
+      localStorage.removeItem(OLD_STORAGE_KEY);
+      toast.success('Tracking settings are live for all visitors');
+    } catch (err: any) {
+      toast.error(err.message || 'Tracking settings were not saved');
+    } finally {
+      setSavingTrackers(false);
+    }
   };
 
   // Download Sitemap file
@@ -145,6 +189,7 @@ export function TrackingSection() {
 
         {/* TAB 1: TRACKERS & PIXELS */}
         <TabsContent value="trackers" className="space-y-6 mt-6">
+          {trackersLoading ? <LoadingState /> : trackersError ? <ErrorState message={trackersError} onRetry={loadTrackers} /> : <>
           <div className="grid gap-4 md:grid-cols-2">
             {trackers.map((script) => (
               <Card 
@@ -217,12 +262,15 @@ export function TrackingSection() {
           <div className="flex items-center justify-between p-4 bg-blue-50/60 rounded-xl border border-blue-100">
             <div className="flex items-center gap-2 text-xs text-blue-900">
               <ShieldCheck className="h-4 w-4 text-blue-600 shrink-0" />
-              <span>Trackers apply dynamically across all front-end pages and automatically update SPA routes.</span>
+              <span>{hasChanges
+                ? 'You have changes that visitors don\'t get yet. Save to make them live.'
+                : 'These settings are live. Returning visitors pick up a change on their second page load.'}</span>
             </div>
-            <Button onClick={handleSaveTrackers} className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
-              Save All Changes
+            <Button onClick={handleSaveTrackers} disabled={savingTrackers || !hasChanges} className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+              {savingTrackers ? 'Saving...' : 'Save All Changes'}
             </Button>
           </div>
+          </>}
         </TabsContent>
 
         {/* TAB 2: SITEMAP FLOW CHART */}

@@ -59,7 +59,7 @@ export interface CrmSummary {
 async function call<T>(action: string, payload: Record<string, unknown> = {}): Promise<T> {
   const send = async () => {
     const token = await authService.getValidAccessToken();
-    if (!token) throw new Error("Your session has expired. Sign in again.");
+    if (!token) throw new Error(authService.tokenError());
     return fetch(ENDPOINT, {
       method: "POST",
       headers: {
@@ -74,7 +74,7 @@ async function call<T>(action: string, payload: Record<string, unknown> = {}): P
     res = await send();
     if (res.status === 401) {
       const refreshed = await authService.refreshToken();
-      if (!refreshed.data) throw new Error("Your session has expired. Sign in again.");
+      if (!refreshed.data) throw new Error(authService.tokenError());
       res = await send();
     }
   } catch (e) {

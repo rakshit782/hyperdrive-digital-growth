@@ -119,14 +119,9 @@ class DatabaseService {
       const cached = this.getFromCache<SecurityLog[]>(CACHE_KEYS.SECURITY_LOGS, CACHE_KEYS.SECURITY_LOGS_TIMESTAMP);
       if (cached) return cached;
     }
-    try {
-      const { logs } = await adminCall<{ logs: SecurityLog[] }>('security_logs.list', { limit });
-      this.setCache(CACHE_KEYS.SECURITY_LOGS, CACHE_KEYS.SECURITY_LOGS_TIMESTAMP, logs);
-      return logs;
-    } catch (err) {
-      console.warn('Security logs not loaded:', err);
-      return [];
-    }
+    const { logs } = await adminCall<{ logs: SecurityLog[] }>('security_logs.list', { limit });
+    this.setCache(CACHE_KEYS.SECURITY_LOGS, CACHE_KEYS.SECURITY_LOGS_TIMESTAMP, logs);
+    return logs;
   }
 
   async getLeads(limit: number = 100, forceRefresh: boolean = false): Promise<Lead[]> {
@@ -134,14 +129,9 @@ class DatabaseService {
       const cached = this.getFromCache<Lead[]>(CACHE_KEYS.LEADS, CACHE_KEYS.LEADS_TIMESTAMP);
       if (cached) return cached;
     }
-    try {
-      const { leads } = await adminCall<{ leads: Lead[] }>('leads.list', { limit });
-      this.setCache(CACHE_KEYS.LEADS, CACHE_KEYS.LEADS_TIMESTAMP, leads);
-      return leads;
-    } catch (err) {
-      console.warn('Leads not loaded:', err);
-      return [];
-    }
+    const { leads } = await adminCall<{ leads: Lead[] }>('leads.list', { limit });
+    this.setCache(CACHE_KEYS.LEADS, CACHE_KEYS.LEADS_TIMESTAMP, leads);
+    return leads;
   }
 
   async deleteLead(id: string): Promise<boolean> {
@@ -156,13 +146,8 @@ class DatabaseService {
   }
 
   async getNewsletters(limit: number = 100): Promise<any[]> {
-    try {
-      const { emails } = await adminCall<{ emails: any[] }>('newsletter.list', { limit });
-      return emails;
-    } catch (err) {
-      console.warn('Newsletter list not loaded:', err);
-      return [];
-    }
+    const { emails } = await adminCall<{ emails: any[] }>('newsletter.list', { limit });
+    return emails;
   }
 
   async deleteNewsletter(id: string): Promise<boolean> {
@@ -174,6 +159,7 @@ class DatabaseService {
     ok: boolean;
     latencyMs: number;
     db?: string;
+    host?: string | null;
     version?: string;
     serverTime?: string;
     tablesCount?: number;
@@ -181,7 +167,7 @@ class DatabaseService {
   }> {
     const t0 = performance.now();
     try {
-      const r = await adminCall<{ ok: boolean; db: string; version: string; serverTime: string; tablesCount: number }>('ping');
+      const r = await adminCall<{ ok: boolean; db: string; host: string | null; version: string; serverTime: string; tablesCount: number }>('ping');
       return { ...r, latencyMs: Math.round(performance.now() - t0) };
     } catch (err: any) {
       return { ok: false, latencyMs: Math.round(performance.now() - t0), error: err?.message || 'Database check failed' };

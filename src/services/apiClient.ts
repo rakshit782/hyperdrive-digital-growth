@@ -15,13 +15,13 @@ async function parse<T>(res: Response): Promise<T> {
 export async function adminCall<T = any>(action: string, payload: Record<string, unknown> = {}): Promise<T> {
   const send = async () => {
     const token = await authService.getValidAccessToken();
-    if (!token) throw new Error("Your session has expired. Sign in again.");
+    if (!token) throw new Error(authService.tokenError());
     return post("/api/admin", { action, ...payload }, { "x-admin-token": token });
   };
   let res = await send();
   if (res.status === 401) {
     const refreshed = await authService.refreshToken();
-    if (!refreshed.data) throw new Error("Your session has expired. Sign in again.");
+    if (!refreshed.data) throw new Error(authService.tokenError());
     res = await send();
   }
   return parse<T>(res);

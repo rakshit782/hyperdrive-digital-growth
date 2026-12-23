@@ -1,53 +1,21 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import CaseStudyPopup from "@/components/CaseStudyPopup";
 import { ArrowUpRight, TrendingUp, Target, DollarSign, Search, Filter, Sparkles } from "lucide-react";
-import { allBulkCaseStudies, FormattedCaseStudy } from "@/data/bulkCaseStudiesAdapter";
+import type { FormattedCaseStudy } from "@/data/bulkCaseStudiesAdapter";
+import { useCaseStudies } from "@/hooks/useCaseStudies";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
 export const CaseStudies = () => {
   const [selectedCaseStudy, setSelectedCaseStudy] = useState<any>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [caseStudies, setCaseStudies] = useState<FormattedCaseStudy[]>(allBulkCaseStudies);
+  const caseStudies = useCaseStudies();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedService, setSelectedService] = useState<string>("all");
   const [selectedChannel, setSelectedChannel] = useState<string>("all");
-
-  useEffect(() => {
-    // Load case studies from localStorage if available, otherwise default to all 160 sample studies
-    const loadCaseStudies = () => {
-      const savedStudies = localStorage.getItem("caseStudiesData");
-      if (savedStudies) {
-        try {
-          const parsed = JSON.parse(savedStudies);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setCaseStudies(parsed);
-            return;
-          }
-        } catch (error) {
-          console.warn("Failed to parse case studies:", error);
-        }
-      }
-      setCaseStudies(allBulkCaseStudies);
-    };
-
-    loadCaseStudies();
-
-    // Listen for live updates from admin dashboard
-    const handleStudiesUpdate = (event: CustomEvent) => {
-      if (event.detail && Array.isArray(event.detail)) {
-        setCaseStudies(event.detail);
-      }
-    };
-
-    window.addEventListener("caseStudiesUpdated", handleStudiesUpdate as EventListener);
-    return () => {
-      window.removeEventListener("caseStudiesUpdated", handleStudiesUpdate as EventListener);
-    };
-  }, []);
 
   const handleCaseStudyClick = (study: FormattedCaseStudy) => {
     const popupCaseStudy = {

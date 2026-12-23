@@ -124,9 +124,9 @@ export const allBulkCaseStudies: FormattedCaseStudy[] = (bulkDataRaw as BulkCase
 /**
  * Filter case studies by exact service name or alias
  */
-export function getCaseStudiesByService(serviceName: string): FormattedCaseStudy[] {
+export function getCaseStudiesByService(serviceName: string, studies: FormattedCaseStudy[] = allBulkCaseStudies): FormattedCaseStudy[] {
   const norm = serviceName.trim().toLowerCase();
-  return allBulkCaseStudies.filter(
+  return studies.filter(
     (cs) => cs.service.toLowerCase() === norm || cs.serviceCategory.toLowerCase() === norm
   );
 }
@@ -154,12 +154,12 @@ export const serviceSlugToBulkName: Record<string, string[]> = {
 /**
  * Get case studies matching a specific service slug or multiple aliases
  */
-export function getCaseStudiesBySlug(slug: string): FormattedCaseStudy[] {
+export function getCaseStudiesBySlug(slug: string, studies: FormattedCaseStudy[] = allBulkCaseStudies): FormattedCaseStudy[] {
   const targetServices = serviceSlugToBulkName[slug] || [];
   if (targetServices.length === 0) {
-    return allBulkCaseStudies.filter((cs) => 
+    return studies.filter((cs) => 
       cs.service.toLowerCase().includes(slug.replace(/-/g, ' ').toLowerCase())
     );
   }
-  return allBulkCaseStudies.filter((cs) => targetServices.includes(cs.service));
+  return studies.filter((cs) => targetServices.includes(cs.service));
 }

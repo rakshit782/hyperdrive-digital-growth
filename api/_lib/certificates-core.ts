@@ -1,5 +1,4 @@
-// Internship certificates (amz_app.internship_certificates). Port of the former Supabase function
-// neon-certificates: public verify plus admin list/create/bulk_create/update/set_status/delete.
+// Internship certificates (amz_app.internship_certificates). Public verify plus admin list/create/bulk_create/update/set_status/delete.
 import { HttpError, type Db } from "./db.js";
 
 const sanitize = (v: string) => (v || "").normalize("NFKD").replace(/[^A-Za-z0-9]/g, "").toUpperCase();

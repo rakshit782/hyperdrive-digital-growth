@@ -6,10 +6,11 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { getCaseStudiesByService, FormattedCaseStudy } from "@/data/bulkCaseStudiesAdapter";
+import { useCaseStudies } from "@/hooks/useCaseStudies";
 import CaseStudyPopup from "@/components/CaseStudyPopup";
 
 const WalmartCaseStudies = () => {
-  const caseStudies = getCaseStudiesByService("Walmart Advertising");
+  const caseStudies = getCaseStudiesByService("Walmart Advertising", useCaseStudies());
   const [selectedCaseStudy, setSelectedCaseStudy] = useState<any>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
 

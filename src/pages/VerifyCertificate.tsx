@@ -59,6 +59,29 @@ const VerifyCertificate = () => {
     if (initial) runSearch(initial);
   }, []);
 
+  // Browsers name the saved PDF after the page title. It is only changed while printing, so interns'
+  // names aren't sent to analytics as page titles.
+  const internName = isValid ? cert?.student_name.replace(/\s+/g, " ").trim() : "";
+  useEffect(() => {
+    if (!internName) return;
+    let pageTitle = "";
+    const before = () => {
+      pageTitle = pageTitle || document.title;
+      document.title = `${internName} - Internship Certificate by AMZ AD SCOUT`;
+    };
+    const after = () => {
+      if (pageTitle) document.title = pageTitle;
+      pageTitle = "";
+    };
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      after();
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, [internName]);
+
   useEffect(() => {
     if (!cert) {
       setQrUrl("");

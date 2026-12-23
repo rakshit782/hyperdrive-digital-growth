@@ -67,7 +67,7 @@ export function trackMetaLead(info: LeadInfo) {
 
   try {
     if (window.fbq) {
-      window.fbq('init', META_PIXEL_ID, userData);
+      window.fbq('init', window.__amzPixelIds?.[0] || META_PIXEL_ID, userData);
       window.fbq('track', 'Lead', {
         content_name: info.contentName || 'Website Lead',
         content_category: info.contentCategory || 'General',

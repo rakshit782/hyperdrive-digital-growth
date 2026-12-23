@@ -21,12 +21,14 @@ import {
   Palette
 } from 'lucide-react';
 import { getCaseStudiesByService, FormattedCaseStudy } from '@/data/bulkCaseStudiesAdapter';
+import { useCaseStudies } from "@/hooks/useCaseStudies";
 import CaseStudyPopup from '@/components/CaseStudyPopup';
 
 const ListingOptimizationPage = () => {
   const [selectedCaseStudy, setSelectedCaseStudy] = React.useState<any>(null);
   const [isPopupOpen, setIsPopupOpen] = React.useState(false);
-  const caseStudies = React.useMemo(() => getCaseStudiesByService('Listing Optimization'), []);
+  const allStudies = useCaseStudies();
+  const caseStudies = React.useMemo(() => getCaseStudiesByService('Listing Optimization', allStudies), [allStudies]);
 
   const handleCaseStudyClick = (study: FormattedCaseStudy) => {
     setSelectedCaseStudy({

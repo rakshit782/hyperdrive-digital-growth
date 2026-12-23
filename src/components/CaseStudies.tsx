@@ -5,14 +5,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, TrendingUp, Sparkles } from "lucide-react";
 import CaseStudyPopup from "./CaseStudyPopup";
-import { allBulkCaseStudies, FormattedCaseStudy } from "@/data/bulkCaseStudiesAdapter";
+import type { FormattedCaseStudy } from "@/data/bulkCaseStudiesAdapter";
+import { useCaseStudies } from "@/hooks/useCaseStudies";
 
 const CaseStudies = () => {
   const [selectedCaseStudy, setSelectedCaseStudy] = useState<any>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
 
   // Take top 6 representative case studies from the uploaded dataset
-  const displayStudies = allBulkCaseStudies.slice(0, 6);
+  const allStudies = useCaseStudies();
+  const displayStudies = allStudies.slice(0, 6);
 
   const handleCaseStudyClick = (study: FormattedCaseStudy) => {
     setSelectedCaseStudy({
@@ -108,7 +110,7 @@ const CaseStudies = () => {
           <div className="text-center mt-12">
             <Button asChild size="lg" className="bg-slate-900 text-white hover:bg-slate-800 px-8 rounded-xl shadow-lg">
               <Link to="/case-studies">
-                View All {allBulkCaseStudies.length} Case Studies
+                View All {allStudies.length} Case Studies
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>

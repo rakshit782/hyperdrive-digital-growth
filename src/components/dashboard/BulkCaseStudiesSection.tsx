@@ -20,6 +20,21 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { allBulkCaseStudies, FormattedCaseStudy } from "@/data/bulkCaseStudiesAdapter";
+import { ErrorState, LoadingState } from "@/components/dashboard/crm/shared";
+import { fetchSiteContent, saveSiteContent } from "@/services/siteContent";
+
+// This page used to save here, which only ever changed the admin's own browser.
+const OLD_STORAGE_KEY = "caseStudiesData";
+function browserOnlyStudies(): FormattedCaseStudy[] | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(OLD_STORAGE_KEY) || "null");
+    if (!Array.isArray(saved) || saved.length === 0) return null;
+    const titles = (list: FormattedCaseStudy[]) => list.map((s) => s.title).join("|");
+    return titles(saved) === titles(allBulkCaseStudies) ? null : saved;
+  } catch {
+    return null;
+  }
+}
 
 export function BulkCaseStudiesSection() {
   const [caseStudies, setCaseStudies] = useState<FormattedCaseStudy[]>([]);
@@ -30,44 +45,55 @@ export function BulkCaseStudiesSection() {
   const [previewDetail, setPreviewDetail] = useState<FormattedCaseStudy | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load from localStorage or initialize with 160 bulk items
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [isPublished, setIsPublished] = useState(false);
+  const [unpublished, setUnpublished] = useState<FormattedCaseStudy[] | null>(null);
+
   useEffect(() => {
     loadData();
   }, []);
 
-  const loadData = () => {
-    const saved = localStorage.getItem("caseStudiesData");
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setCaseStudies(parsed);
-          return;
-        }
-      } catch (err) {
-        console.error("Failed to parse saved case studies:", err);
-      }
+  const loadData = async () => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const { value } = await fetchSiteContent<FormattedCaseStudy[]>("case_studies", true);
+      setCaseStudies(value ?? allBulkCaseStudies);
+      setIsPublished(value !== null);
+      setUnpublished(value === null ? browserOnlyStudies() : null);
+    } catch (err: any) {
+      setLoadError(err.message || "Couldn't load the published case studies.");
+    } finally {
+      setLoading(false);
     }
-    // Default to the 160 items from the sample file
-    setCaseStudies(allBulkCaseStudies);
-    localStorage.setItem("caseStudiesData", JSON.stringify(allBulkCaseStudies));
   };
 
-  const syncToFrontend = (data: FormattedCaseStudy[]) => {
-    setCaseStudies(data);
-    localStorage.setItem("caseStudiesData", JSON.stringify(data));
-    window.dispatchEvent(new CustomEvent("caseStudiesUpdated", { detail: data }));
+  /** Publish to every visitor. null brings back the built-in studies. */
+  const publish = async (data: FormattedCaseStudy[] | null, message: string) => {
+    setIsUploading(true);
+    try {
+      const { value } = await saveSiteContent("case_studies", data);
+      setCaseStudies(value ?? allBulkCaseStudies);
+      setIsPublished(value !== null);
+      setUnpublished(null);
+      localStorage.removeItem(OLD_STORAGE_KEY);
+      toast.success(message);
+    } catch (err: any) {
+      toast.error(err.message || "Case studies were not published");
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   const handleResetToSample = () => {
-    syncToFrontend(allBulkCaseStudies);
-    toast.success(`Reset successfully to all ${allBulkCaseStudies.length} sample case studies!`);
+    if (isPublished && !window.confirm("Replace the published case studies with the ones built into the site?")) return;
+    publish(null, `The site now shows the ${allBulkCaseStudies.length} built-in case studies`);
   };
 
   const handleClearAll = () => {
-    if (window.confirm("Are you sure you want to clear all active case studies from the frontend?")) {
-      syncToFrontend([]);
-      toast.info("Cleared all case studies");
+    if (window.confirm("Remove all case studies from the live website?")) {
+      publish([], "All case studies were removed from the website");
     }
   };
 
@@ -118,7 +144,7 @@ export function BulkCaseStudiesSection() {
     setIsUploading(true);
     const reader = new FileReader();
 
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       try {
         const text = event.target?.result as string;
         if (!text) throw new Error("Empty file content");
@@ -217,8 +243,7 @@ export function BulkCaseStudiesSection() {
           throw new Error("No valid data rows found in the CSV file");
         }
 
-        syncToFrontend(parsedStudies);
-        toast.success(`Successfully uploaded and pushed ${parsedStudies.length} case studies to frontend!`);
+        await publish(parsedStudies, `${parsedStudies.length} case studies are live for all visitors`);
       } catch (err: any) {
         toast.error(err.message || "Failed to parse CSV file");
       } finally {
@@ -256,8 +281,19 @@ export function BulkCaseStudiesSection() {
   const categories = Array.from(new Set(caseStudies.map((c) => c.serviceCategory))).filter(Boolean);
   const services = Array.from(new Set(caseStudies.map((c) => c.service))).filter(Boolean);
 
+  if (loading) return <LoadingState />;
+  if (loadError) return <ErrorState message={loadError} onRetry={loadData} />;
+
   return (
     <div className="space-y-6">
+      {unpublished && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <span>{unpublished.length} case studies you uploaded earlier were only saved in this browser. Visitors can't see them.</span>
+          <Button size="sm" disabled={isUploading} onClick={() => publish(unpublished, `${unpublished.length} case studies are live for all visitors`)}>
+            Publish them
+          </Button>
+        </div>
+      )}
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -281,14 +317,16 @@ export function BulkCaseStudiesSection() {
           <Button
             variant="outline"
             onClick={handleResetToSample}
+            disabled={isUploading || !isPublished}
             className="flex items-center gap-2 border-blue-200 text-blue-700 hover:bg-blue-50"
           >
             <RefreshCw className="h-4 w-4" />
-            Push Sample (160 Rows)
+            Restore Built-in ({allBulkCaseStudies.length})
           </Button>
           <Button
             variant="destructive"
             onClick={handleClearAll}
+            disabled={isUploading}
             size="sm"
             className="flex items-center gap-1"
           >
@@ -308,7 +346,7 @@ export function BulkCaseStudiesSection() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-muted-foreground">Active in frontend store</p>
+            <p className="text-xs text-muted-foreground">{isPublished ? "Published from this dashboard" : "Built into the site"}</p>
           </CardContent>
         </Card>
 

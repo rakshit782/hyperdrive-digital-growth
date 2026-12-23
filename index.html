@@ -6,48 +6,76 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Google tag (gtag.js) GA4 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5K1GGB3SBR"></script>
+    <!-- Analytics: GA4, Meta Pixel and Hotjar, switched on and off in Dashboard > Tracking.
+         The settings are read before anything loads, so a disabled tracker never runs. The copy in
+         localStorage makes repeat visits start at once. If settings can't be read within 2 seconds,
+         the defaults below are used. GlobalTracking.tsx loads the other trackers. -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-5K1GGB3SBR');
-    </script>
+      (function (w, d) {
+        var KEY = 'amz_live_trackers';
+        var DEFAULTS = { 'ga4': 'G-5K1GGB3SBR', 'meta-pixel': '667154722169969', 'hotjar': '6574226' };
+        var FORMATS = { 'ga4': /^G-[A-Z0-9]{4,20}$/, 'meta-pixel': /^\d{10,20}$/, 'hotjar': /^\d{4,10}$/ };
+        var done, started = false;
+        w.__amzTrackers = new Promise(function (resolve) { done = resolve; });
 
-    <!-- Meta / Facebook Pixel Code -->
-    <script>
-      !function(f,b,e,v,n,t,s)
-      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-      n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t,s)}(window, document,'script',
-      'https://connect.facebook.net/en_US/fbevents.js');
-      var amzVid = '';
-      try {
-        amzVid = localStorage.getItem('amz_vid') || '';
-        if (!amzVid) {
-          amzVid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
-          localStorage.setItem('amz_vid', amzVid);
+        function script(src) {
+          var s = d.createElement('script'); s.async = true; s.src = src; d.head.appendChild(s);
         }
-      } catch (e) { /* storage blocked: send without external_id */ }
-      fbq('init', '667154722169969', amzVid ? { external_id: amzVid } : {});
-      window.__amzPixelIds = ['667154722169969'];
-      fbq('track', 'PageView');
-    </script>
+        function start(list) {
+          if (started) return;
+          started = true;
+          function id(name) {
+            var t = Array.isArray(list) && list.filter(function (x) { return x && x.id === name; })[0];
+            if (!t) return DEFAULTS[name];
+            return t.enabled && FORMATS[name].test(t.trackingId) ? t.trackingId : '';
+          }
+          var ga = id('ga4'), pixel = id('meta-pixel'), hotjar = id('hotjar');
+          if (ga) {
+            w.dataLayer = w.dataLayer || [];
+            w.gtag = function () { w.dataLayer.push(arguments); };
+            w.gtag('js', new Date());
+            w.gtag('config', ga);
+            script('https://www.googletagmanager.com/gtag/js?id=' + ga);
+          }
+          if (pixel) {
+            var n = w.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+            if (!w._fbq) w._fbq = n;
+            n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+            script('https://connect.facebook.net/en_US/fbevents.js');
+            var vid = '';
+            try {
+              vid = localStorage.getItem('amz_vid') || '';
+              if (!vid) {
+                vid = (w.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
+                localStorage.setItem('amz_vid', vid);
+              }
+            } catch (e) { /* storage blocked: send without external_id */ }
+            w.fbq('init', pixel, vid ? { external_id: vid } : {});
+            w.__amzPixelIds = [pixel];
+            w.fbq('track', 'PageView');
+          }
+          if (hotjar) {
+            w.hj = w.hj || function () { (w.hj.q = w.hj.q || []).push(arguments); };
+            w._hjSettings = { hjid: Number(hotjar), hjsv: 6 };
+            script('https://static.hotjar.com/c/hotjar-' + hotjar + '.js?sv=6');
+          }
+          done(list);
+        }
 
-    <!-- Hotjar Tracking Code -->
-    <script>
-      (function(h,o,t,j,a,r){
-        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
-        h._hjSettings={hjid:6574226,hjsv:6};
-        a=o.getElementsByTagName('head')[0];
-        r=o.createElement('script');r.async=1;
-        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
-        a.appendChild(r);
-      })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+        try {
+          var saved = JSON.parse(localStorage.getItem(KEY));
+          if (saved) start(saved.list);
+        } catch (e) { /* no usable copy: wait for the server */ }
+        setTimeout(function () { start(null); }, 2000);
+        fetch('/api/public', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'content.get', key: 'trackers' })
+        }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (c) {
+          try { localStorage.setItem(KEY, JSON.stringify({ list: c.value })); } catch (e) { /* storage blocked */ }
+          start(c.value);
+        }).catch(function () { start(null); });
+      })(window, document);
     </script>
 
     <!-- Google Fonts -->

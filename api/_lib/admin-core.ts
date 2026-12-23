@@ -3,6 +3,7 @@
 import { HttpError, requireAdmin, type Db } from "./db.js";
 import { getResendKey, getSettings, saveSettings } from "./settings-core.js";
 import { escapeHtml, sendResend } from "./secrets.js";
+import { saveContent } from "./content-core.js";
 import { CERT_ACTIONS } from "./certificates-core.js";
 
 type Ctx = { db: Db; body: Record<string, any>; adminId: string; fetch: typeof fetch };
@@ -12,12 +13,17 @@ const ids = (b: Record<string, any>): string[] => {
   return list.map(String).filter(Boolean).slice(0, 1000);
 };
 
+/** Host only: never return the user or password from the connection string. */
+const dbHost = () => {
+  try { return new URL(process.env.NEON_DATABASE_URL || "").hostname || null; } catch { return null; }
+};
+
 const ACTIONS: Record<string, (c: Ctx) => Promise<unknown>> = {
   "ping": async ({ db }) => {
     const t0 = Date.now();
     const r: any = (await db.q(`SELECT current_database() AS database, version() AS version, now() AS timestamp,
       (SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public')::int AS tables_count`))[0] || {};
-    return { ok: true, latencyMs: Date.now() - t0, db: r.database, version: r.version, serverTime: r.timestamp, tablesCount: r.tables_count };
+    return { ok: true, latencyMs: Date.now() - t0, db: r.database, version: r.version, serverTime: r.timestamp, host: dbHost(), tablesCount: r.tables_count };
   },
 
   "leads.list": async ({ db, body }) => ({ leads: await db.q(
@@ -86,6 +92,8 @@ const ACTIONS: Record<string, (c: Ctx) => Promise<unknown>> = {
       [String(body.user_agent || "Admin dashboard").slice(0, 500), String(body.page_url || "").slice(0, 1000), "[Production Backend Service]"]);
     return { success: true };
   },
+
+  "content.save": async ({ db, body }) => saveContent(db, body.key, body.value),
 
   "settings.get": async ({ db }) => getSettings(db, true),
   "settings.save": async ({ db, body }) => saveSettings(db, body.settings || {}),

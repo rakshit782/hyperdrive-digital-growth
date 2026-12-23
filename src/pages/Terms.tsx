@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { Card, CardContent } from "@/components/ui/card";
+import { LegalBody, LegalUpdated } from "@/components/LegalContent";
 
 const Terms = () => {
   return (
@@ -18,10 +19,11 @@ const Terms = () => {
         <main className="py-16 md:py-24">
           <div className="max-w-4xl mx-auto px-6">
             <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">Terms & Conditions</h1>
-            <p className="text-slate-500 mb-12">Last updated: January 2025</p>
+            <LegalUpdated contentKey="legal_terms" builtIn="January 2025" />
             
             <Card className="bg-white/80 backdrop-blur-sm shadow-xl border-0">
               <CardContent className="p-8 md:p-12 prose prose-slate max-w-none">
+                <LegalBody contentKey="legal_terms">
                 <section className="mb-8">
                   <h2 className="text-2xl font-semibold text-slate-900 mb-4">1. Acceptance of Terms</h2>
                   <p className="text-slate-600 leading-relaxed">
@@ -99,6 +101,7 @@ const Terms = () => {
                     </a>
                   </p>
                 </section>
+                </LegalBody>
               </CardContent>
             </Card>
           </div>
