@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { adminCall, publicCall } from "@/services/apiClient";
 
-export type ContentKey = "legal_privacy" | "legal_terms" | "legal_refund" | "trackers" | "case_studies";
+export type ContentKey = "legal_privacy" | "legal_terms" | "legal_refund" | "trackers" | "case_studies" | "pricing";
 export interface SiteContent<T> { value: T | null; updated_at: string | null }
 
 const loaded = new Map<ContentKey, Promise<SiteContent<any>>>();

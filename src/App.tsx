@@ -21,6 +21,7 @@ import Contact from "./pages/Contact";
 import WebsiteDevelopment from "./pages/WebsiteDevelopment";
 import ListingOptimizationPage from "./pages/ListingOptimizationPage";
 import ProductCatalogingPage from "./pages/ProductCatalogingPage";
+import Pricing from "./pages/Pricing";
 import NotFound from "./pages/NotFound";
 
 // Legal pages
@@ -107,6 +108,7 @@ export function AppContent() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/free-audit" element={<Contact />} />
         <Route path="/contact-us" element={<Contact />} />
+        <Route path="/pricing" element={<Pricing />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/refund-policy" element={<RefundPolicy />} />

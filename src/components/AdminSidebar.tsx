@@ -1,6 +1,6 @@
 import { 
   LayoutDashboard, Users, Mail, Shield, Settings, LogOut, 
-  FileText, Code, Eye, Award, FileSpreadsheet, ChevronDown, Sliders, Star,
+  FileText, Code, Eye, Award, BadgeIndianRupee, FileSpreadsheet, ChevronDown, Sliders, Star,
   ExternalLink, Sparkles, Database, Activity,
   Kanban, ListTodo, Building2, CreditCard, Briefcase, UserCog,
 } from "lucide-react";
@@ -46,6 +46,7 @@ const crmNavItems: MenuItem[] = [
 const contentNavItems: MenuItem[] = [
   { title: "Case Studies", icon: FileSpreadsheet, section: "case-studies" },
   { title: "Certificates", icon: Award, section: "certificates" },
+  { title: "Pricing Page", icon: BadgeIndianRupee, section: "pricing" },
   { title: "Legal Pages", icon: FileText, section: "legal" },
   { title: "Header Navigation", icon: LayoutDashboard, section: "header-settings" },
 ];

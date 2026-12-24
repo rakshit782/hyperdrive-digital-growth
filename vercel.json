@@ -33,6 +33,7 @@
     { "source": "/meta-case-studies", "destination": "/index.html" },
     { "source": "/walmart-case-studies", "destination": "/index.html" },
     { "source": "/contact", "destination": "/index.html" },
+    { "source": "/pricing", "destination": "/index.html" },
     { "source": "/privacy", "destination": "/index.html" },
     { "source": "/terms", "destination": "/index.html" },
     { "source": "/refund-policy", "destination": "/index.html" },

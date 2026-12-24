@@ -30,6 +30,7 @@ export const publicRoutes: string[] = [
   '/contact',
   '/contact-us',
   '/free-audit',
+  '/pricing',
   '/privacy',
   '/terms',
   '/refund-policy',

@@ -43,6 +43,7 @@ const SITEMAP_EXCLUDE = new Set([
   "/free-audit",
   "/contact-us",
   "/verify-certificate",
+  "/pricing", // not announced yet: remove this and the noindex in src/pages/Pricing.tsx when it joins the menu
   "/ad-landing",
   "/dashboard",
   "/dashboard/login",

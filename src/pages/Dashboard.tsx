@@ -9,6 +9,7 @@ import { SecuritySection } from '@/components/dashboard/SecuritySection';
 import { SettingsSection } from '@/components/dashboard/SettingsSection';
 import { HeaderSettingsSection } from '@/components/dashboard/HeaderSettingsSection';
 import { LegalPagesSection } from '@/components/dashboard/LegalPagesSection';
+import { PricingSection } from '@/components/dashboard/PricingSection';
 import { TrackingSection } from '@/components/dashboard/TrackingSection';
 import { VisitorLogsSection } from '@/components/dashboard/VisitorLogsSection';
 import { CertificatesSection } from '@/components/dashboard/CertificatesSection';
@@ -210,6 +211,8 @@ const Dashboard = () => {
         return <CertificatesSection />;
       case 'case-studies':
         return <BulkCaseStudiesSection />;
+      case 'pricing':
+        return <PricingSection />;
       case 'legal':
         return <LegalPagesSection />;
       default:
